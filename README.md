@@ -1,60 +1,129 @@
-# ACS Client Control
+<div align="center">
+  <img src="static/branding/acs-control-logo.png" alt="ACS Client Control" width="90">
+  <h1>ACS Client Control</h1>
+  <p><strong>Die übersichtliche Administrationsoberfläche für GenieACS und AVM FRITZ!Box-Geräte.</strong></p>
+  <p>
+    <img alt="Version 1.23" src="https://img.shields.io/badge/Version-1.23-087f8c">
+    <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776ab?logo=python&logoColor=white">
+    <img alt="Docker" src="https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white">
+    <img alt="GenieACS" src="https://img.shields.io/badge/GenieACS-NBI-0d9488">
+    <img alt="Oberfläche Deutsch" src="https://img.shields.io/badge/Oberfläche-Deutsch-d97706">
+  </p>
+</div>
 
-ACS Client Control is a web-based administration interface for GenieACS. It combines device search, health and access-technology views, TR-069 actions, task and fault handling, traffic histories, diagnostics, user management, and optional EspoCRM integration in one responsive interface.
+ACS Client Control bündelt Geräteverwaltung, Anschlussdiagnose, TR-069-Aktionen und betriebliche Auswertungen in einer modernen Weboberfläche. Das Projekt ergänzt GenieACS um eine auf den täglichen Support- und Netzbetrieb ausgerichtete Bedienoberfläche – mit besonderem Fokus auf AVM FRITZ!Box Cable, DSL, Mobile und Fiber.
 
-The interface is currently provided in German and has extensive support for AVM FRITZ!Box data models (Cable, DSL, Mobile and Fiber).
+> **Projektstatus:** Version 1.23 befindet sich in aktiver Entwicklung. Vor dem Einsatz in produktiven Netzen sollten Funktionen und Datenmodellpfade mit den eingesetzten CPE-Modellen getestet werden.
 
-## Features
+## Einblick
 
-- GenieACS connection status, device overview, tasks, faults, files and activity log
-- Device pages with categorized connection, traffic, WLAN, LAN, telephony and security data
-- Cable, DSL, mobile and fiber quality evaluation
-- Role-based users: administrator, operator and viewer
-- TR-069 parameter refreshes, writes, object operations and device actions
-- Configurable GenieACS NBI, EspoCRM and OB-UDPST integration
-- Persistent traffic sampling and selectable chart periods
-- Docker deployment with a persistent SQLite data volume
+![Datenschutzsichere Demo der ACS-Control-Übersicht](docs/acs-control-overview-demo.svg)
 
-## Requirements
+*Die Abbildung ist eine eigens erstellte Demo mit fiktiven Zahlen und enthält keine Geräte-, Kunden- oder Betriebsdaten.*
 
-- Docker with Docker Compose
-- A reachable GenieACS NBI endpoint
-- An existing Docker network shared with GenieACS, or an adjusted `GENIEACS_NETWORK`
+## Funktionen
 
-## Quick start
+| Bereich | Möglichkeiten |
+| --- | --- |
+| **Übersicht** | GenieACS-Verbindungsstatus, Gerätezahlen nach Zugangstechnik, Aufmerksamkeit, aktive Fehler, offene Aufträge und Gesamttraffic |
+| **Geräte** | Suche, Kundennummer, CRM-Kundenname, Health, Onlinezustand, WAN-Informationen, Uptime und Firmwarestand |
+| **Anschlussqualität** | Qualitätsbewertung und Detailwerte für Cable, DSL, Mobile und Fiber; DOCSIS-Kanal- und OFDM-Auswertung |
+| **WLAN & LAN** | WLAN-Instanzen, SSIDs, Clients, Kanäle, Verschlüsselung, Heimnetzgeräte, Ethernet-Ports, DHCP und IPv6 |
+| **Telefonie** | Rufnummern, SIP-Konten, Registrierungsstatus, Endgerätezuordnung und Qualitätszähler |
+| **Sicherheit** | Fernzugriff, Servicebenutzer, 2FA-Hinweise, UPnP, Portfreigaben, Exposed Host und DNS over TLS |
+| **Diagnose** | Ping, kombinierte Schnellprüfung sowie LAN-, WLAN- und Telefoniediagnosen mit nachvollziehbarem Auftragsstatus |
+| **Betrieb** | Aufgaben und Fehlermeldungen, Aktivitäten, Dateien, Parameteransicht, Rohdaten und Expertenmodus |
+| **Integrationen** | Konfigurierbare GenieACS-NBI, EspoCRM-Kundenzuordnung, UDPST/TR-471 und individuelles Unternehmenslogo |
+
+## Architektur
+
+```mermaid
+flowchart LR
+    U["Administrator / Support"] -->|HTTPS| C["ACS Client Control"]
+    C -->|GenieACS NBI| G["GenieACS"]
+    G -->|TR-069 / CWMP| D["CPE / FRITZ!Box"]
+    C -.->|optional, lesend| E["EspoCRM"]
+    D -.->|optional, TR-471| T["UDPST-Server"]
+    C --> S[("SQLite-Datenvolume")]
+```
+
+ACS Client Control spricht nicht direkt mit den Endgeräten. Geräteabfragen und Änderungen werden als GenieACS-Aufträge verarbeitet. Optionale Dienste lassen sich vollständig über die Admin-Konfiguration verwalten.
+
+## Voraussetzungen
+
+- Docker Engine mit Docker Compose
+- ein erreichbarer GenieACS-NBI-Endpunkt
+- ein gemeinsames Docker-Netzwerk oder anderweitige Erreichbarkeit zwischen ACS Client Control und GenieACS
+- für den externen Betrieb: Reverse Proxy und gültiges TLS-Zertifikat
+
+## Schnellstart
+
+Repository klonen und Konfiguration vorbereiten:
 
 ```bash
+git clone https://gitlab.noisens.de/nsens/acs-client-control.git
+cd acs-client-control
 cp .env.example .env
 ```
 
-Set a strong administrator password and generate a random session secret, for example:
+Einen sicheren Session-Schlüssel erzeugen:
 
 ```bash
 openssl rand -hex 32
 ```
 
-Then start the application:
+Anschließend mindestens `ADMIN_PASSWORD` und `SESSION_SECRET` in `.env` setzen und den Container starten:
 
 ```bash
 docker compose up -d --build
 ```
 
-By default the service listens only on `127.0.0.1:8088`. Use a reverse proxy with TLS for external access. Change `BIND_ADDRESS` only when direct network access is intended.
+Die Anwendung ist standardmäßig ausschließlich unter `127.0.0.1:8088` erreichbar. Diese sichere Voreinstellung eignet sich für die Veröffentlichung über einen lokalen Reverse Proxy.
 
-## Configuration
+## Umgebungsvariablen
 
-The initial GenieACS endpoint and administrator credentials come from `.env`. After login, administrators can configure the GenieACS NBI URL, EspoCRM integration, UDPST server and company branding in the web interface.
+| Variable | Standard | Beschreibung |
+| --- | --- | --- |
+| `ACS_NBI_URL` | `http://genieacs:7557` | URL der GenieACS-NBI |
+| `ADMIN_USER` | `admin` | initialer Administratorname |
+| `ADMIN_PASSWORD` | – | erforderliches initiales Administratorkennwort |
+| `SESSION_SECRET` | – | erforderlicher zufälliger Schlüssel für Sitzungen und verschlüsselte Einstellungen |
+| `BIND_ADDRESS` | `127.0.0.1` | lokale Bind-Adresse des veröffentlichten Ports |
+| `PORT` | `8088` | Host-Port der Weboberfläche |
+| `ENABLE_TRAFFIC_SAMPLER` | `true` | aktiviert die regelmäßige Traffic-Erfassung |
+| `GENIEACS_NETWORK` | `genieacs-docker_genieacs_network` | Name des externen GenieACS-Docker-Netzwerks |
 
-Runtime settings, encrypted integration credentials, users, audit events and traffic samples are stored in the `user_data` volume. Never commit `.env` or the data volume.
+## Benutzer und Rollen
 
-## Security
+- **Administrator:** vollständige Verwaltung einschließlich Benutzer, Integrationen und Branding
+- **Operator:** Geräte bedienen, Aufgaben bearbeiten und zulässige TR-069-Aktionen ausführen
+- **Viewer:** ausschließlich lesender Zugriff auf Übersichten und Gerätedaten
 
-ACS Client Control can modify managed customer-premises equipment. Keep it on a trusted management network, restrict reverse-proxy access, use TLS, and assign the least-privileged application role required. The application uses HTTP-only session cookies, CSRF protection, password hashing and encrypted storage for integration credentials.
+Benutzer, Rollen, Audit-Ereignisse, Traffic-Messwerte und verschlüsselte Integrationseinstellungen werden im persistenten Volume `user_data` gespeichert.
 
-## Version
+## Sicherheit
 
-Current application version: **1.23**
+ACS Client Control kann Konfigurationsänderungen auf verwalteten Endgeräten auslösen und gehört deshalb in ein geschütztes Managementnetz.
 
-## Copyright
+- Veröffentlichung nach außen nur über HTTPS und einen abgesicherten Reverse Proxy
+- starke, individuelle Kennwörter und möglichst restriktive Rollen verwenden
+- Zugriff auf GenieACS-NBI und CRM auf die notwendigen Systeme begrenzen
+- `.env`, Datenbanken, Volumes und Sicherungen niemals einchecken
+- regelmäßige Sicherung des persistenten Datenvolumes vorsehen
+- CPE-Schreiboperationen zunächst mit Testgeräten validieren
 
-Copyright © 2026 NoiSens Services. No license has been granted yet; a public repository alone does not waive copyright.
+Die Anwendung nutzt HTTP-only-Sitzungscookies, CSRF-Schutz, gehashte Kennwörter und verschlüsselte Speicherung für Integrationstoken. API-Schlüssel werden nicht an den Browser zurückgegeben.
+
+## Hinweise zum AVM-Datenmodell
+
+Die sichtbaren Funktionen hängen von den Parametern ab, die das jeweilige FRITZ!OS über TR-069 bereitstellt. Nicht gelieferte Werte werden nicht erfunden und sollten in der Oberfläche ausgeblendet oder als unbekannt gekennzeichnet werden. Schreiboperationen können je nach Modell, FRITZ!OS-Version und Providerprofil eingeschränkt sein.
+
+## Mitwirken
+
+Fehlerberichte und nachvollziehbare Verbesserungsvorschläge sind willkommen. Bitte niemals produktive Gerätedumps, Seriennummern, Kundennummern, Zugangsdaten, öffentliche IP-Adressen oder vollständige Ereignisprotokolle in Issues veröffentlichen. Für Beispiele ausschließlich anonymisierte Daten verwenden.
+
+## Lizenz und Copyright
+
+Copyright © 2026 NoiSens Services.
+
+Für dieses Projekt wurde derzeit keine Open-Source-Lizenz erteilt. Die öffentliche Sichtbarkeit des Repositorys stellt keinen Verzicht auf Urheber- oder Nutzungsrechte dar.
