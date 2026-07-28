@@ -1,0 +1,26 @@
+services:
+  acs-client-admin:
+    build: .
+    container_name: acs-client-admin
+    restart: unless-stopped
+    environment:
+      ACS_NBI_URL: ${ACS_NBI_URL:-http://genieacs:7557}
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+      USER_DB_PATH: /data/users.db
+      ENABLE_TRAFFIC_SAMPLER: ${ENABLE_TRAFFIC_SAMPLER:-true}
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${PORT:-8088}:8080"
+    volumes:
+      - user_data:/data
+    networks:
+      - genieacs_network
+
+networks:
+  genieacs_network:
+    external: true
+    name: ${GENIEACS_NETWORK:-genieacs-docker_genieacs_network}
+
+volumes:
+  user_data:

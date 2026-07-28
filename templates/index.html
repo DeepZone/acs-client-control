@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ACS Client Control</title>
+  <link rel="stylesheet" href="/static/app.css?v={{ app_version }}-20260728">
+</head>
+<body>
+  <div id="login" class="center-screen hidden">
+    <form class="login-card" id="login-form">
+      <img class="product-logo login-logo" src="/static/branding/acs-control-logo.png?v=20260727-2" width="64" height="64" alt="ACS Control">
+      <h1>ACS Client Control</h1>
+      <p class="muted">Sichere interne Geräteverwaltung</p>
+      <span class="login-version">Version {{ app_version }}</span>
+      <label>Benutzername<input id="username" autocomplete="username" required></label>
+      <label>Passwort<input id="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary" type="submit">Anmelden</button>
+      <p id="login-error" class="error"></p>
+      <div class="login-company"><img data-company-logo src="/static/branding/noisens-logo.png?v=20260727-2" width="72" height="30" alt="NoiSens Services"><span>© 2026 NoiSens Services</span></div>
+    </form>
+  </div>
+
+  <div id="app" class="app hidden">
+    <aside>
+      <div class="brand"><img class="product-logo" src="/static/branding/acs-control-logo.png?v=20260727-2" width="42" height="42" alt="ACS Control"><div><strong>ACS Control</strong><small>Version {{ app_version }}</small></div></div>
+      <nav id="nav">
+        <button data-view="overview" class="active">Übersicht</button>
+        <button data-view="devices">Geräte</button>
+        <button data-view="tasks">Aufträge</button>
+        <button data-view="faults">Fehler</button>
+        <button data-view="files">Dateien</button>
+        <button data-view="activity" data-admin-only>Aktivitäten</button>
+        <button data-view="expert" data-admin-only>Expertenmodus</button>
+        <button data-view="users" data-admin-only>Benutzer</button>
+        <button data-view="settings" data-admin-only>Konfiguration</button>
+      </nav>
+      <div class="company-brand"><img data-company-logo src="/static/branding/noisens-logo.png?v=20260727-2" width="100" height="42" alt="NoiSens Services"><span>© 2026 NoiSens Services</span></div>
+      <div class="aside-footer"><span id="user"></span><div><button id="change-password">Passwort</button><button id="logout">Abmelden</button></div></div>
+    </aside>
+    <main>
+      <header><div><h1 id="title">Übersicht</h1><p id="subtitle">Alle verwalteten Anschlüsse auf einen Blick</p></div><button id="reload" class="icon-button">↻ Aktualisieren</button></header>
+      <section id="content"></section>
+      <footer class="copyright">ACS Control {{ app_version }} · © 2026 NoiSens Services</footer>
+    </main>
+  </div>
+
+  <dialog id="device-dialog">
+    <div class="dialog-head"><div><h2 id="device-title"></h2><p id="device-id" class="mono muted"></p></div><button class="close" data-close>×</button></div>
+    <div id="device-summary" class="stats compact"></div>
+    <div class="tabs" id="device-tabs"><button class="active" data-tab="overview">Übersicht</button><button data-tab="parameters">Parameter</button><button data-tab="actions">Aktionen</button><button data-tab="tags">Tags</button><button data-tab="raw">Rohdaten</button></div>
+    <div id="device-panel"></div>
+  </dialog>
+
+  <dialog id="user-dialog" class="small-dialog">
+    <div class="dialog-head"><div><h2 id="user-dialog-title">Benutzer bearbeiten</h2><p class="muted">Rolle, Status und Zugangsdaten verwalten</p></div><button class="close" data-user-close>×</button></div>
+    <form id="user-form" class="user-form">
+      <input type="hidden" id="user-id">
+      <label>Benutzername<input id="edit-username" required minlength="3"></label>
+      <label>Anzeigename<input id="edit-display-name"></label>
+      <label>Rolle<select id="edit-role"><option value="viewer">Nur-Lesen</option><option value="operator">Operator</option><option value="admin">Administrator</option></select></label>
+      <label>Passwort<input id="edit-password" type="password" minlength="10" placeholder="Bei Bearbeitung leer lassen"></label>
+      <label class="check"><input id="edit-active" type="checkbox" checked> Zugang aktiv</label>
+      <div class="dialog-actions"><button type="button" class="secondary" data-user-close>Abbrechen</button><button class="primary" type="submit">Speichern</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="password-dialog" class="small-dialog">
+    <div class="dialog-head"><div><h2>Eigenes Passwort ändern</h2><p class="muted">Das neue Passwort muss mindestens 10 Zeichen lang sein.</p></div><button class="close" data-password-close>×</button></div>
+    <form id="password-form" class="user-form">
+      <label>Aktuelles Passwort<input id="current-password" type="password" required autocomplete="current-password"></label>
+      <label>Neues Passwort<input id="new-password" type="password" required minlength="10" autocomplete="new-password"></label>
+      <label>Neues Passwort wiederholen<input id="repeat-password" type="password" required minlength="10" autocomplete="new-password"></label>
+      <div class="dialog-actions"><button type="button" class="secondary" data-password-close>Abbrechen</button><button class="primary" type="submit">Passwort ändern</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast"></div>
+  <script src="/static/voice.js?v={{ app_version }}"></script>
+  <script src="/static/security.js?v={{ app_version }}"></script>
+  <script src="/static/diagnostics.js?v={{ app_version }}"></script>
+  <script src="/static/app.js?v={{ app_version }}-20260728-2"></script>
+</body>
+</html>
