@@ -8,6 +8,7 @@
     <img alt="Docker" src="https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white">
     <img alt="GenieACS" src="https://img.shields.io/badge/GenieACS-NBI-0d9488">
     <img alt="Oberfläche Deutsch" src="https://img.shields.io/badge/Oberfläche-Deutsch-d97706">
+    <img alt="Lizenz: Nutzung erlaubt, Änderungen verboten" src="https://img.shields.io/badge/Lizenz-Nutzung_erlaubt%20%C2%B7%20keine_%C3%84nderungen-7c3aed">
   </p>
 </div>
 
@@ -126,4 +127,6 @@ Fehlerberichte und nachvollziehbare Verbesserungsvorschläge sind willkommen. Bi
 
 Copyright © 2026 NoiSens Services.
 
-Für dieses Projekt wurde derzeit keine Open-Source-Lizenz erteilt. Die öffentliche Sichtbarkeit des Repositorys stellt keinen Verzicht auf Urheber- oder Nutzungsrechte dar.
+Die Software darf kostenlos privat und kommerziell genutzt sowie ausschließlich in unveränderter Form weitergegeben werden. Änderungen, Bearbeitungen und abgeleitete Werke sind nicht gestattet. Laufzeitkonfigurationen über die vorgesehenen Einstellungen und Umgebungsvariablen bleiben selbstverständlich erlaubt.
+
+Es handelt sich damit um **Source-available Software, nicht um Open Source**. Maßgeblich ist die vollständige [NoiSens No-Derivatives Software License 1.0](LICENSE.md).
