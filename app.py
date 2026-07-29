@@ -296,6 +296,27 @@ def nbi(method, path, *, params=None, body=None, files=None, timeout=90):
     return payload, response.status_code
 
 
+def nbi_raw(method, path, *, data=None, content_type=None, timeout=90):
+    """Call GenieACS endpoints whose payload is JavaScript rather than JSON."""
+    if not path.startswith("/") or "://" in path or ".." in path:
+        raise ValueError("Ungültiger API-Pfad")
+    headers = {"Content-Type": content_type} if content_type else None
+    response = requests.request(
+        method, setting("acs_nbi_url", ACS_DEFAULT).rstrip("/") + path,
+        data=data, headers=headers, timeout=timeout,
+    )
+    if not response.ok:
+        raise RuntimeError(f"GenieACS {response.status_code}: {response.text or 'Anfrage fehlgeschlagen'}")
+    return response.text, response.status_code
+
+
+def resource_name(value, label):
+    name = str(value or "").strip()
+    if not name or len(name) > 128 or not re.fullmatch(r"[A-Za-z0-9_. -]+", name):
+        raise ValueError(f"Ungültiger {label}-Name")
+    return name
+
+
 DEVICE_PROJECTION = "_id,_lastInform,_registered,DeviceID,InternetGatewayDevice.DeviceInfo,InternetGatewayDevice.WANDevice.1.WANCommonInterfaceConfig,VirtualParameters,Tags"
 
 
@@ -1127,6 +1148,132 @@ def device_action():
         return jsonify(error="Unbekannte Aktion"), 400
     audit(f"Geräteaktion: {action}", device_id, data.get("tag", ""))
     app.logger.warning("user=%s device=%s action=%s", session.get("user"), device_id, action)
+    return jsonify(payload), status
+
+
+@app.get("/api/provisions")
+@logged_in
+def provisions_list():
+    provisions, _ = nbi("GET", "/provisions/")
+    presets, _ = nbi("GET", "/presets/")
+    usage = {}
+    for preset in presets:
+        for configuration in preset.get("configurations", []):
+            if configuration.get("type") == "provision":
+                usage.setdefault(configuration.get("name"), []).append(preset.get("_id"))
+    for provision in provisions:
+        provision["usedBy"] = usage.get(provision.get("_id"), [])
+    return jsonify(provisions)
+
+
+@app.get("/api/provisions/<name>")
+@logged_in
+def provision_get(name):
+    wanted = resource_name(name, "Provision")
+    provisions, _ = nbi("GET", "/provisions/")
+    provision = next((item for item in provisions if item.get("_id") == wanted), None)
+    if provision is None:
+        return jsonify(error="Provision nicht gefunden"), 404
+    return jsonify(provision)
+
+
+@app.put("/api/provisions/<name>")
+@logged_in
+@require_roles("admin")
+def provision_put(name):
+    wanted = resource_name(name, "Provision")
+    script = (request.get_json(silent=True) or {}).get("script")
+    if not isinstance(script, str) or not script.strip():
+        return jsonify(error="Das Provision-Skript darf nicht leer sein"), 400
+    _, status = nbi_raw("PUT", "/provisions/" + quote(wanted, safe=""), data=script,
+                        content_type="application/javascript; charset=utf-8")
+    audit("Provision gespeichert", wanted, f"{len(script)} Zeichen")
+    return jsonify(ok=True, name=wanted), status
+
+
+@app.delete("/api/provisions/<name>")
+@logged_in
+@require_roles("admin")
+def provision_delete(name):
+    wanted = resource_name(name, "Provision")
+    presets, _ = nbi("GET", "/presets/")
+    references = [preset.get("_id") for preset in presets for configuration in preset.get("configurations", [])
+                  if configuration.get("type") == "provision" and configuration.get("name") == wanted]
+    if references:
+        return jsonify(error="Provision wird noch von Presets verwendet", presets=references), 409
+    nbi_raw("DELETE", "/provisions/" + quote(wanted, safe=""))
+    audit("Provision gelöscht", wanted)
+    return jsonify(ok=True)
+
+
+@app.get("/api/presets")
+@logged_in
+def presets_list():
+    return jsonify(nbi("GET", "/presets/")[0])
+
+
+@app.get("/api/presets/<name>")
+@logged_in
+def preset_get(name):
+    wanted = resource_name(name, "Preset")
+    presets, _ = nbi("GET", "/presets/")
+    preset = next((item for item in presets if item.get("_id") == wanted), None)
+    if preset is None:
+        return jsonify(error="Preset nicht gefunden"), 404
+    return jsonify(preset)
+
+
+@app.put("/api/presets/<name>")
+@logged_in
+@require_roles("admin")
+def preset_put(name):
+    wanted = resource_name(name, "Preset")
+    preset = request.get_json(silent=True)
+    if not isinstance(preset, dict):
+        return jsonify(error="Preset muss ein JSON-Objekt sein"), 400
+    preset.pop("_id", None)
+    configurations = preset.get("configurations", [])
+    if not isinstance(configurations, list):
+        return jsonify(error="configurations muss eine Liste sein"), 400
+    available = {item.get("_id") for item in nbi("GET", "/provisions/")[0]}
+    missing = sorted({item.get("name") for item in configurations
+                      if item.get("type") == "provision" and item.get("name") not in available})
+    if missing:
+        return jsonify(error="Unbekannte Provision(en): " + ", ".join(missing)), 400
+    payload, status = nbi("PUT", "/presets/" + quote(wanted, safe=""), body=preset)
+    audit("Preset gespeichert", wanted, f"{len(configurations)} Konfigurationen")
+    return jsonify(payload), status
+
+
+@app.delete("/api/presets/<name>")
+@logged_in
+@require_roles("admin")
+def preset_delete(name):
+    wanted = resource_name(name, "Preset")
+    payload, status = nbi("DELETE", "/presets/" + quote(wanted, safe=""))
+    audit("Preset gelöscht", wanted)
+    return jsonify(payload), status
+
+
+@app.post("/api/provisions/execute")
+@logged_in
+@require_roles("admin", "operator")
+def provision_execute():
+    data = request.get_json(silent=True) or {}
+    device_id = str(data.get("deviceId", "")).strip()
+    name = resource_name(data.get("name"), "Provision")
+    args = data.get("args", [])
+    if not device_id:
+        return jsonify(error="Gerät fehlt"), 400
+    if not isinstance(args, list):
+        return jsonify(error="Argumente müssen eine JSON-Liste sein"), 400
+    available = {item.get("_id") for item in nbi("GET", "/provisions/")[0]}
+    if name not in available:
+        return jsonify(error="Provision nicht gefunden"), 404
+    task = {"name": "provisions", "provisions": [[name, *args]]}
+    params = {"connection_request": ""} if data.get("connectionRequest", True) else None
+    payload, status = nbi("POST", f"/devices/{quote(device_id, safe='')}/tasks", params=params, body=task)
+    audit("Provision einmalig ausgeführt", device_id, f"{name} ({len(args)} Argumente)")
     return jsonify(payload), status
 
 
