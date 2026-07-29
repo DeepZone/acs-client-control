@@ -13,7 +13,7 @@
   <rect width="1440" height="860" fill="#f4f7f8"/>
   <rect width="238" height="860" fill="url(#nav)"/>
   <circle cx="55" cy="51" r="26" fill="#0d9488"/><path d="M44 57l10-23 6 16 11 1-17 16z" fill="#fff" opacity=".94"/>
-  <text x="91" y="47" class="sans" font-size="19" font-weight="750" fill="#fff">ACS Control</text><text x="91" y="66" class="small" fill="#88a6ae">Version 1.23</text>
+  <text x="91" y="47" class="sans" font-size="19" font-weight="750" fill="#fff">ACS Control</text><text x="91" y="66" class="small" fill="#88a6ae">Version 1.24.0</text>
   <rect x="18" y="104" width="202" height="42" rx="9" fill="#164653"/><circle cx="42" cy="125" r="5" fill="#35b6a9"/><text x="58" y="130" class="navtext" fill="#fff">Übersicht</text>
   <text x="40" y="183" class="navtext">Geräte</text><text x="40" y="226" class="navtext">Aufträge</text><text x="40" y="269" class="navtext">Fehler</text><text x="40" y="312" class="navtext">Dateien</text><text x="40" y="355" class="navtext">Aktivitäten</text><text x="40" y="398" class="navtext">Expertenmodus</text><text x="40" y="441" class="navtext">Benutzerverwaltung</text><text x="40" y="484" class="navtext">Konfiguration</text>
   <line x1="24" y1="786" x2="214" y2="786" stroke="#31505a"/><text x="40" y="819" class="small" fill="#89a4ac">© 2026 NoiSens Services</text>

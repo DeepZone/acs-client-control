@@ -3,7 +3,7 @@
   <h1>ACS Client Control</h1>
   <p><strong>Die übersichtliche Administrationsoberfläche für GenieACS und AVM FRITZ!Box-Geräte.</strong></p>
   <p>
-    <img alt="Version 1.23" src="https://img.shields.io/badge/Version-1.23-087f8c">
+    <img alt="Version 1.24.0" src="https://img.shields.io/badge/Version-1.24.0-087f8c">
     <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776ab?logo=python&logoColor=white">
     <img alt="Docker" src="https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white">
     <img alt="GenieACS" src="https://img.shields.io/badge/GenieACS-NBI-0d9488">
@@ -14,7 +14,7 @@
 
 ACS Client Control bündelt Geräteverwaltung, Anschlussdiagnose, TR-069-Aktionen und betriebliche Auswertungen in einer modernen Weboberfläche. Das Projekt ergänzt GenieACS um eine auf den täglichen Support- und Netzbetrieb ausgerichtete Bedienoberfläche – mit besonderem Fokus auf AVM FRITZ!Box Cable, DSL, Mobile und Fiber.
 
-> **Projektstatus:** Version 1.23 befindet sich in aktiver Entwicklung. Vor dem Einsatz in produktiven Netzen sollten Funktionen und Datenmodellpfade mit den eingesetzten CPE-Modellen getestet werden.
+> **Projektstatus:** Version 1.24.0 befindet sich in aktiver Entwicklung. Vor dem Einsatz in produktiven Netzen sollten Funktionen und Datenmodellpfade mit den eingesetzten CPE-Modellen getestet werden.
 
 ## Einblick
 
