@@ -20,3 +20,24 @@ async function refreshSecurityUser(){try{await api('/api/device/action',{method:
 async function saveSecurityDot(e){e.preventDefault();const f=e.currentTarget,base='InternetGatewayDevice.X_AVM-DE_AdvancedSettings.DNSoverTLS',values=[[base+'.Enabled',f.elements.enabled.checked,'xsd:boolean'],[base+'.Strict',f.elements.strict.checked,'xsd:boolean'],[base+'.UDP_Fallback',f.elements.fallback.checked,'xsd:boolean'],[base+'.FQDNs',f.elements.servers.value.trim(),'xsd:string']];try{await api('/api/device/action',{method:'POST',body:JSON.stringify({deviceId:state.device._id,action:'set',parameterValues:values})});toast('DNS-over-TLS wird aktualisiert')}catch(err){toast(err.message,true)}}
 async function deleteSecurityMapping(path){if(!confirm('Diese Portfreigabe wirklich dauerhaft löschen?'))return;try{await api('/api/device/action',{method:'POST',body:JSON.stringify({deviceId:state.device._id,action:'deleteObject',objectName:path})});toast('Portfreigabe wird gelöscht');setTimeout(refreshSecurity,2200)}catch(e){toast(e.message,true)}}
 async function refreshSecurity(){const button=$('#security-refresh');button.disabled=true;button.textContent='Aktualisierung beauftragt …';const paths=['InternetGatewayDevice.UserInterface.RemoteAccess','InternetGatewayDevice.User','InternetGatewayDevice.UPnP.Device','InternetGatewayDevice.X_AVM-DE_AdvancedSettings.DNSoverTLS','InternetGatewayDevice.WANDevice','InternetGatewayDevice.X_AVM-DE_IPv6'];try{for(let i=0;i<paths.length;i++)await api('/api/device/action',{method:'POST',body:JSON.stringify({deviceId:state.device._id,action:'refresh',objectName:paths[i],connectionRequest:true})});toast('Sicherheitsdaten werden von der Box geladen');setTimeout(async()=>{state.device=await api('/api/device?id='+encodeURIComponent(state.device._id));renderSecurity($('#device-page-panel'))},3000)}catch(e){toast(e.message,true);button.disabled=false;button.textContent='Neu von der Box laden'}}
+
+function securityRemoteLink(d){
+  const base='InternetGatewayDevice.UserInterface.RemoteAccess',enabled=get(d,base+'.Enable',false)===true,port=Number(get(d,base+'.Port',0)),wan=wanAddresses(d),reachable=wan.kind==='public'&&port>0&&port<=65535,url=reachable?`https://${wan.ipv4}:${port}/`:'';
+  return`<div class="card security-access-link ${reachable&&enabled?'ready':''}"><div><small>Direktzugriff zur FRITZ!Box</small><strong>${reachable?esc(url):'Nicht direkt erreichbar'}</strong><span>${wan.kind==='cgnat'?'CGNAT verhindert eingehende IPv4-Verbindungen.':wan.kind==='private'?'Die WAN-Adresse liegt hinter einem privaten NAT.':!wan.ipv4?'Keine WAN-IPv4-Adresse vorhanden.':!port?'Kein gültiger HTTPS-Port konfiguriert.':enabled?'Öffentliche WAN-IP und HTTPS-Fernzugriff sind aktiv.':'Der Link ist vorbereitet, der HTTPS-Fernzugriff aber noch deaktiviert.'}</span></div>${reachable?`<a class="${enabled?'primary':'secondary'}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">FRITZ!Box öffnen ↗</a>`:'<span class="badge warn">Nicht verfügbar</span>'}</div>`;
+}
+
+const renderSecurityWithoutAccessLink=renderSecurity;
+renderSecurity=function(p){
+  renderSecurityWithoutAccessLink(p);
+  const stats=p.querySelector('.security-stats');
+  if(stats)stats.insertAdjacentHTML('afterend',securityRemoteLink(state.device));
+};
+
+createSecurityServiceUser=async function(e){
+  e.preventDefault();const f=e.currentTarget,password=f.elements.password.value;
+  if(password!==f.elements.repeat.value){toast('Die Kennwörter stimmen nicht überein',true);return}
+  if(f.elements.twofaoff.checked&&!confirm('2FA für den Servicebenutzer wirklich deaktivieren? Dadurch genügt Benutzername und Kennwort für den Fernzugriff.'))return;
+  const base=`InternetGatewayDevice.User.${f.dataset.user}`,remoteBase='InternetGatewayDevice.UserInterface.RemoteAccess',values=[[base+'.Username','acs-service','xsd:string'],[base+'.Password',password,'xsd:string'],[base+'.RemoteAccessCapable',f.elements.remote.checked,'xsd:boolean'],[base+'.X_AVM-DE_2FA_off',f.elements.twofaoff.checked,'xsd:boolean'],[base+'.Enable',true,'xsd:boolean'],[remoteBase+'.Enable',true,'xsd:boolean'],[remoteBase+'.Protocol','HTTPS','xsd:string']];
+  const button=f.querySelector('button');button.disabled=true;button.textContent='Benutzer und Fernzugriff werden aktiviert …';
+  try{await api('/api/device/action',{method:'POST',body:JSON.stringify({deviceId:state.device._id,action:'set',parameterValues:values})});toast('Servicebenutzer und HTTPS-Fernzugriff werden aktiviert');setTimeout(refreshSecurityUser,2500)}catch(err){toast(err.message,true);button.disabled=false;button.textContent='Servicebenutzer anlegen'}
+};
