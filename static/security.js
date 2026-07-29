@@ -29,6 +29,8 @@ function securityRemoteLink(d){
 const renderSecurityWithoutAccessLink=renderSecurity;
 renderSecurity=function(p){
   renderSecurityWithoutAccessLink(p);
+  p.querySelector('#security-dot-form')?.closest('.security-section')?.remove();
+  const subtitle=p.querySelector('.section-title p');if(subtitle)subtitle.textContent='Externe Zugänge, Benutzer, UPnP und Portfreigaben';
   const stats=p.querySelector('.security-stats');
   if(stats)stats.insertAdjacentHTML('afterend',securityRemoteLink(state.device));
 };
