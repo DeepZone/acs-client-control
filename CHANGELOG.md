@@ -8,6 +8,13 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.31.1] – 2026-07-31
+
+### Geändert
+
+- alle Tortendiagramme der allgemeinen Übersicht sind nun vertikal einheitlich ausgerichtet
+- alle vier Infoboxen verwenden dasselbe anklickbare Design; „Geräte gesamt“ öffnet die vollständige Geräteliste
+
 ## [1.31.0] – 2026-07-31
 
 ### Geändert
@@ -109,7 +116,8 @@ Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 - Lizenzierung unter der NoiSens No-Derivatives Software License 1.0
 - datenschutzsichere Projektdokumentation ohne produktive Kunden- oder Gerätedaten
 
-[Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.31.0...main
+[Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.31.1...main
+[1.31.1]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.31.0...main
 [1.31.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.3...main
 [1.30.3]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.2...v1.30.3
 [1.30.2]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.1...main
