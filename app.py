@@ -31,7 +31,7 @@ app.config.update(
 ACS_DEFAULT = os.environ["ACS_NBI_URL"].rstrip("/")
 ADMIN_USER = os.getenv("ADMIN_USER", "NoiSens")
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
-APP_VERSION = os.getenv("APP_VERSION", "1.27.5")
+APP_VERSION = os.getenv("APP_VERSION", "1.28.0")
 DB_PATH = os.getenv("USER_DB_PATH", "/data/users.db")
 MUTATING = {"POST", "PUT", "DELETE", "PATCH"}
 ROLES = {"admin", "operator", "viewer"}
@@ -333,7 +333,7 @@ def parameter_value(data, path, default=None):
 
 def normalized_access(value):
     return {"X_AVM-DE_Cable": "Cable", "X_AVM-DE_Mobile": "Mobile",
-            "X_AVM-DE_Fiber": "Fiber"}.get(str(value), str(value or "—"))
+            "X_AVM-DE_Fiber": "Fiber", "Ethernet": "WAN"}.get(str(value), str(value or "—"))
 
 
 def device_health(device):
@@ -355,7 +355,13 @@ def device_health(device):
         return "Kritisch"
     if any(word in joined for word in ("warn", "auffällig")):
         return "Warnung"
-    return "Gut" if any(values) else "Unbekannt"
+    if any(values):
+        return "Gut"
+    access = parameter_value(device, "InternetGatewayDevice.WANDevice.1.WANCommonInterfaceConfig.WANAccessType")
+    if access == "Ethernet":
+        link = str(parameter_value(device, "InternetGatewayDevice.WANDevice.1.WANCommonInterfaceConfig.PhysicalLinkStatus", ""))
+        return "Gut" if link.lower() == "up" else "Kritisch"
+    return "Unbekannt"
 
 
 @app.errorhandler(Exception)
@@ -656,7 +662,7 @@ def devices():
         ]})
     if access:
         raw_access = {"Cable": "X_AVM-DE_Cable", "Mobile": "X_AVM-DE_Mobile",
-                      "Fiber": "X_AVM-DE_Fiber"}.get(access, access)
+                      "Fiber": "X_AVM-DE_Fiber", "WAN": "Ethernet"}.get(access, access)
         clauses.append({"InternetGatewayDevice.WANDevice.1.WANCommonInterfaceConfig.WANAccessType._value": raw_access})
     query = clauses[0] if len(clauses) == 1 else ({"$and": clauses} if clauses else None)
     params = {"projection": DEVICE_PROJECTION, "limit": limit, "skip": skip}
@@ -674,7 +680,7 @@ def devices_summary():
     data, _ = nbi("GET", "/devices", params={"projection": DEVICE_PROJECTION})
     now = datetime.now(timezone.utc).timestamp()
     online, attention = [], []
-    media = {"Cable": 0, "DSL": 0, "Mobile": 0, "Fiber": 0, "Andere": 0}
+    media = {"Cable": 0, "DSL": 0, "Mobile": 0, "Fiber": 0, "WAN": 0, "Andere": 0}
     for device_item in data:
         access = normalized_access(parameter_value(device_item, "InternetGatewayDevice.WANDevice.1.WANCommonInterfaceConfig.WANAccessType"))
         media[access if access in media else "Andere"] += 1
