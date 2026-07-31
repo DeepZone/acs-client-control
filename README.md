@@ -18,6 +18,8 @@ Der Schwerpunkt liegt auf einem einfachen und professionellen Service-Workflow f
 
 > **Projektstatus:** Version 1.29.0 befindet sich in aktiver Entwicklung. Vor dem Einsatz in produktiven Netzen sollten Funktionen und Datenmodellpfade mit den eingesetzten CPE-Modellen getestet werden.
 
+Weitere Informationen bieten das [Changelog](CHANGELOG.md) und die [GitLab-Wiki](https://gitlab.noisens.de/nsens/acs-client-control/-/wikis/home).
+
 ## Einblick
 
 ![Datenschutzsichere Demo der ACS-Control-Übersicht](docs/acs-control-overview-demo.svg)

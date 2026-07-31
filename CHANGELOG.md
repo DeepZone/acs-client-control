@@ -1,0 +1,77 @@
+# Changelog
+
+Alle wesentlichen Änderungen an ACS Client Control werden in dieser Datei dokumentiert.
+
+Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die Versionsnummern folgen der [semantischen Versionierung](https://semver.org/lang/de/), soweit dies für den aktuellen Entwicklungsstand des Projekts möglich ist.
+
+## [Unreleased]
+
+Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
+
+## [1.29.0] – 2026-07-31
+
+### Hinzugefügt
+
+- Dashboard-Diagramme für Zugangsmedien, offene Aufträge und aktive Fehler
+- Unterstützung und eigene Darstellung für Ethernet-WAN als Zugangsmedium
+- Anzeige und Verwaltung vorhandener GenieACS-Geräte-Tags
+- Selbstbedienungsprofil für angemeldete Benutzer im Rahmen ihrer Rolle
+- DNS-Konfiguration pro Gerät
+- Verwaltung von GenieACS-Provision-Skripten und Presets
+- getrennte Darstellung von Online- und Offline-WLAN-Clients
+- integrierte Serviceprüfungen in den jeweils passenden Gerätebereichen
+- FRITZ!Box-Ereignisse in der Geräteübersicht
+
+### Geändert
+
+- Gesamttraffic und Gerätetraffic verwenden eine echte Zeitachse mit aussagekräftiger Skalierung
+- DSL-Leitungs- und Messwerte wurden in einer gemeinsamen Qualitätsbox zusammengeführt
+- Mobilfunk- und Funkmesswerte wurden zusammengeführt und von Dubletten bereinigt
+- Fiber-Qualität und optische Schnittstellenwerte wurden zusammengeführt
+- WAN-Adressierung nutzt den verfügbaren Platz neben den Qualitätswerten
+- Gerätediagnosen wurden auf die fachlich passenden Menüpunkte verteilt
+- Geräte-Tags befinden sich kompakt unter den Geräte-Kennzahlen
+- Dashboard, Screenshot und README wurden umfassend überarbeitet
+- README wurde auf GenieACS GUI, TR-069/CWMP und CPE-Verwaltung ausgerichtet
+
+### Behoben
+
+- Aktualisierung der Anschlussqualität endet nicht mehr fehlerhaft
+- leere SIP-Konfigurationen können korrekt angelegt werden
+- technische Provider-Metadaten werden nicht mehr als Rufnummernbezeichnung dargestellt
+- unnötige Markierungen und unruhige Punkte in Traffic-Diagrammen wurden entfernt
+
+## [1.24.0] – 2026-07-29
+
+### Hinzugefügt
+
+- Fernzugriffsaktivierung beim Anlegen eines Servicebenutzers
+- direkter Fernzugriffslink über WAN-Adresse und konfigurierten HTTPS-Port
+- DNS over TLS in der zentralen DNS-Verwaltung
+
+### Geändert
+
+- Versionsanzeige auf 1.24.0 aktualisiert
+
+## [1.23.0] – 2026-07-28
+
+### Hinzugefügt
+
+- erste öffentliche Version von ACS Client Control
+- deutschsprachige GenieACS-Weboberfläche für TR-069-/CWMP-Geräte
+- Geräteübersicht, Gerätesuche und Kundennummern
+- medienbezogene Ansichten für Cable, DSL, Mobile und Fiber
+- WLAN-, LAN-, Telefonie-, Sicherheits- und Diagnosefunktionen
+- Aufgaben-, Fehler- und Traffic-Auswertung
+- EspoCRM-, UDPST-/TR-471- und Branding-Konfiguration
+- rollenbasierte Benutzerverwaltung
+
+### Sicherheit
+
+- Lizenzierung unter der NoiSens No-Derivatives Software License 1.0
+- datenschutzsichere Projektdokumentation ohne produktive Kunden- oder Gerätedaten
+
+[Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.29.0...main
+[1.29.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/releases/v1.29.0
+[1.24.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/commit/5abeeed
+[1.23.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/commit/7cc5317
