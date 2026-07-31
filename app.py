@@ -31,7 +31,7 @@ app.config.update(
 ACS_DEFAULT = os.environ["ACS_NBI_URL"].rstrip("/")
 ADMIN_USER = os.getenv("ADMIN_USER", "NoiSens")
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
-APP_VERSION = os.getenv("APP_VERSION", "1.29.0")
+APP_VERSION = os.getenv("APP_VERSION", "1.30.0")
 DB_PATH = os.getenv("USER_DB_PATH", "/data/users.db")
 MUTATING = {"POST", "PUT", "DELETE", "PATCH"}
 ROLES = {"admin", "operator", "viewer"}
@@ -1227,6 +1227,65 @@ def device_action():
     audit(f"Geräteaktion: {action}", device_id, data.get("tag", ""))
     app.logger.warning("user=%s device=%s action=%s", session.get("user"), device_id, action)
     return jsonify(payload), status
+
+
+ACCESS_MODE_PATH = re.compile(
+    r"^InternetGatewayDevice\.WANDevice\.([1-9][0-9]*)\.WANCommonInterfaceConfig\."
+    r"X_AVM-DE_InternetConnectionLinkType$"
+)
+
+
+@app.post("/api/device/access-mode")
+@logged_in
+@require_roles("admin", "operator")
+def device_access_mode():
+    data = request.get_json(silent=True) or {}
+    device_id = str(data.get("deviceId", "")).strip()
+    path = str(data.get("path", "")).strip()
+    mode = str(data.get("mode", "")).strip().upper()
+    match = ACCESS_MODE_PATH.fullmatch(path)
+    if not device_id or not match:
+        return jsonify(error="Gerät oder Parameterpfad ungültig"), 400
+    if mode not in {"RBE", "PPPOE"}:
+        return jsonify(error="Zulässig sind ausschließlich RBE und PPPoE"), 400
+    if data.get("confirmed") is not True:
+        return jsonify(error="Die Sicherheitsabfrage wurde nicht bestätigt"), 400
+
+    query = json.dumps({"_id": device_id}, separators=(",", ":"))
+    devices, _ = nbi("GET", "/devices", params={"query": query, "projection": "InternetGatewayDevice.WANDevice"})
+    if not devices:
+        return jsonify(error="Gerät nicht gefunden"), 404
+    device_data = devices[0]
+    wan_id = match.group(1)
+    wan = device_data.get("InternetGatewayDevice", {}).get("WANDevice", {}).get(wan_id, {}) or {}
+    parameter = (wan.get("WANCommonInterfaceConfig", {}) or {}).get("X_AVM-DE_InternetConnectionLinkType")
+    if not isinstance(parameter, dict) or parameter.get("_writable") is not True:
+        return jsonify(error="Die Zugangsart ist auf diesem Gerät nicht per TR-069 änderbar"), 409
+    current = str(parameter.get("_value", "")).strip().upper()
+    if current == mode:
+        return jsonify(error="Die gewählte Zugangsart ist bereits aktiv"), 409
+
+    if mode == "PPPOE":
+        has_ppp_username = False
+        for connection_device in (wan.get("WANConnectionDevice", {}) or {}).values():
+            if not isinstance(connection_device, dict):
+                continue
+            for connection in (connection_device.get("WANPPPConnection", {}) or {}).values():
+                if isinstance(connection, dict) and parameter_value(connection, "Username", ""):
+                    has_ppp_username = True
+                    break
+        if not has_ppp_username:
+            return jsonify(error="PPPoE kann erst aktiviert werden, wenn ein PPP-Profil mit Benutzername vorhanden ist"), 409
+
+    requested = "PPPoE" if mode == "PPPOE" else "RBE"
+    task, status = nbi(
+        "POST", f"/devices/{quote(device_id, safe='')}/tasks",
+        params={"connection_request": ""},
+        body={"name": "setParameterValues", "parameterValues": [[path, requested, "xsd:string"]]},
+    )
+    audit("Zugangsart geändert", device_id, f"{current or 'unbekannt'} -> {requested}")
+    app.logger.warning("user=%s device=%s access_mode=%s->%s", session.get("user"), device_id, current, requested)
+    return jsonify(task=task, previous=current, requested=requested), status
 
 
 @app.get("/api/provisions")

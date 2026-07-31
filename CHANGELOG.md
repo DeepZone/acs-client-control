@@ -8,6 +8,15 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.30.0] – 2026-07-31
+
+### Hinzugefügt
+
+- Anzeige der WAN-Zugangsart als DHCP (RBE), statische IP (RBE) oder PPPoE
+- sichere Änderung zwischen RBE und PPPoE auf Geräten, die den AVM-Parameter schreibbar bereitstellen
+- serverseitige Prüfung des Parameterpfads, der Schreibbarkeit und vorhandener PPPoE-Benutzerdaten
+- Sicherheitsabfrage mit Alt- und Neuwert sowie Warnung vor Verbindungs- und ACS-Verlust
+
 ## [1.29.0] – 2026-07-31
 
 ### Hinzugefügt
@@ -72,6 +81,7 @@ Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 - datenschutzsichere Projektdokumentation ohne produktive Kunden- oder Gerätedaten
 
 [Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.29.0...main
+[1.30.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.29.0...main
 [1.29.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/releases/v1.29.0
 [1.24.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/commit/5abeeed
 [1.23.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/commit/7cc5317
