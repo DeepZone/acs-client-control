@@ -24,7 +24,7 @@ Weitere Informationen bieten das [Changelog](CHANGELOG.md) und die [GitLab-Wiki]
 
 ![ACS Client Control – GenieACS GUI Übersicht mit Health- und Traffic-Diagrammen](docs/acs-control-overview.png)
 
-*Aktuelle ACS-Control-Übersicht. Anzeigename und Rolle wurden anonymisiert; Kundennummern und Gerätekennungen sind nicht abgebildet.*
+*Aktuelle Übersicht von ACS Client Control mit Health- und Traffic-Auswertung.*
 
 ## Warum eine eigene GenieACS GUI?
 
