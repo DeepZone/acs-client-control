@@ -14,6 +14,7 @@ Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
 - alle Tortendiagramme der allgemeinen Übersicht sind nun vertikal einheitlich ausgerichtet
 - alle vier Infoboxen verwenden dasselbe anklickbare Design; „Geräte gesamt“ öffnet die vollständige Geräteliste
+- die README zeigt die aktuelle Übersichtsseite mit durchgängiger Navigation und neutraler Bildbeschreibung
 
 ## [1.31.0] – 2026-07-31
 
@@ -117,8 +118,8 @@ Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 - datenschutzsichere Projektdokumentation ohne produktive Kunden- oder Gerätedaten
 
 [Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.31.1...main
-[1.31.1]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.31.0...main
-[1.31.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.3...main
+[1.31.1]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.3...v1.31.1
+[1.31.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.3...486f2a9
 [1.30.3]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.2...v1.30.3
 [1.30.2]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.1...main
 [1.30.1]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.0...main
