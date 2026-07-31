@@ -31,7 +31,7 @@ app.config.update(
 ACS_DEFAULT = os.environ["ACS_NBI_URL"].rstrip("/")
 ADMIN_USER = os.getenv("ADMIN_USER", "NoiSens")
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
-APP_VERSION = os.getenv("APP_VERSION", "1.30.3")
+APP_VERSION = os.getenv("APP_VERSION", "1.31.0")
 DB_PATH = os.getenv("USER_DB_PATH", "/data/users.db")
 MUTATING = {"POST", "PUT", "DELETE", "PATCH"}
 ROLES = {"admin", "operator", "viewer"}
@@ -681,6 +681,7 @@ def devices_summary():
     now = datetime.now(timezone.utc).timestamp()
     online, attention = [], []
     media = {"Cable": 0, "DSL": 0, "Mobile": 0, "Fiber": 0, "WAN": 0, "Andere": 0}
+    health = {"Gut": 0, "Warnung": 0, "Kritisch": 0, "Offline": 0, "Unbekannt": 0}
     for device_item in data:
         access = normalized_access(parameter_value(device_item, "InternetGatewayDevice.WANDevice.1.WANCommonInterfaceConfig.WANAccessType"))
         media[access if access in media else "Andere"] += 1
@@ -693,9 +694,11 @@ def devices_summary():
             is_online = False
         if is_online:
             online.append(device_item)
-        if device_health(device_item) in {"Warnung", "Kritisch", "Offline"}:
+        health_status = device_health(device_item)
+        health[health_status if health_status in health else "Unbekannt"] += 1
+        if health_status in {"Warnung", "Kritisch", "Offline"}:
             attention.append(device_item)
-    return jsonify(total=len(data), online=len(online), attention=len(attention), media=media,
+    return jsonify(total=len(data), online=len(online), attention=len(attention), media=media, health=health,
                    onlineDevices=online, attentionDevices=attention)
 
 
