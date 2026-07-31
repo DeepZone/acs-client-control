@@ -52,7 +52,8 @@
   const mediaDetails=d=>{const access=deviceInfo(d).access;return access==='DSL'?dslDetails(d):access.includes('Fiber')?fiberDetails(d):''};
 
   document.addEventListener('DOMContentLoaded',()=>{
-    const originalSection=window.renderDevicePageSection,originalWifi=window.renderWifi,originalVoice=window.renderVoice;
+    const originalPage=window.renderDevicePage,originalSection=window.renderDevicePageSection,originalWifi=window.renderWifi,originalVoice=window.renderVoice;
+    window.renderDevicePage=async function(){await originalPage.apply(this,arguments);document.querySelector('[data-device-section="tags"]')?.remove();renderCompactTags()};
     window.renderWifi=function(panel){originalWifi.apply(this,arguments);append(panel,wifiDetails(state.device),'distributed-wifi-diagnostics')};
     window.renderVoice=function(panel){originalVoice.apply(this,arguments);append(panel,voiceDetails(state.device),'distributed-voice-diagnostics')};
     window.renderDevicePageSection=function(section){
