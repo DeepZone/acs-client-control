@@ -31,7 +31,7 @@ app.config.update(
 ACS_DEFAULT = os.environ["ACS_NBI_URL"].rstrip("/")
 ADMIN_USER = os.getenv("ADMIN_USER", "NoiSens")
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
-APP_VERSION = os.getenv("APP_VERSION", "1.28.1")
+APP_VERSION = os.getenv("APP_VERSION", "1.29.0")
 DB_PATH = os.getenv("USER_DB_PATH", "/data/users.db")
 MUTATING = {"POST", "PUT", "DELETE", "PATCH"}
 ROLES = {"admin", "operator", "viewer"}
@@ -802,6 +802,33 @@ def device_traffic_history():
         return jsonify(error="Geräte-ID fehlt"), 400
     with db() as connection:
         return jsonify(selected_traffic_rows(connection, "device_traffic_samples", device_id))
+
+
+@app.get("/api/traffic/media")
+@logged_in
+def traffic_by_access_medium():
+    selected = request.args.get("range", "24h")
+    seconds = TRAFFIC_RANGES.get(selected, TRAFFIC_RANGES["24h"])
+    cutoff = int(time.time()) - seconds
+    totals = {}
+    with db() as connection:
+        rows = connection.execute(
+            "SELECT media_json FROM traffic_samples WHERE bucket >= ?", (cutoff,)
+        ).fetchall()
+    for row in rows:
+        try:
+            media = json.loads(row["media_json"] or "{}")
+        except (TypeError, json.JSONDecodeError):
+            continue
+        for raw_access, values in media.items():
+            access = normalized_access(raw_access)
+            item = totals.setdefault(access, {"received": 0, "sent": 0})
+            item["received"] += max(int(values.get("received", 0) or 0), 0)
+            item["sent"] += max(int(values.get("sent", 0) or 0), 0)
+    return jsonify(range=selected, media={
+        access: {**values, "total": values["received"] + values["sent"]}
+        for access, values in totals.items()
+    })
 
 
 @app.get("/api/device")
