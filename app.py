@@ -31,7 +31,7 @@ app.config.update(
 ACS_DEFAULT = os.environ["ACS_NBI_URL"].rstrip("/")
 ADMIN_USER = os.getenv("ADMIN_USER", "NoiSens")
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
-APP_VERSION = os.getenv("APP_VERSION", "1.30.0")
+APP_VERSION = os.getenv("APP_VERSION", "1.30.1")
 DB_PATH = os.getenv("USER_DB_PATH", "/data/users.db")
 MUTATING = {"POST", "PUT", "DELETE", "PATCH"}
 ROLES = {"admin", "operator", "viewer"}
@@ -1265,23 +1265,39 @@ def device_access_mode():
     if current == mode:
         return jsonify(error="Die gewählte Zugangsart ist bereits aktiv"), 409
 
+    parameter_values = []
     if mode == "PPPOE":
-        has_ppp_username = False
-        for connection_device in (wan.get("WANConnectionDevice", {}) or {}).values():
+        username = str(data.get("username", "")).strip()
+        password = str(data.get("password", ""))
+        if not username or not password:
+            return jsonify(error="Für PPPoE werden Benutzername und Kennwort benötigt"), 400
+        if len(username) > 64 or len(password) > 64:
+            return jsonify(error="PPPoE-Benutzername und Kennwort dürfen maximal 64 Zeichen lang sein"), 400
+        ppp_base = ""
+        for connection_device_id, connection_device in (wan.get("WANConnectionDevice", {}) or {}).items():
             if not isinstance(connection_device, dict):
                 continue
-            for connection in (connection_device.get("WANPPPConnection", {}) or {}).values():
-                if isinstance(connection, dict) and parameter_value(connection, "Username", ""):
-                    has_ppp_username = True
+            for instance, connection in (connection_device.get("WANPPPConnection", {}) or {}).items():
+                user_node = connection.get("Username") if isinstance(connection, dict) else None
+                password_node = connection.get("Password") if isinstance(connection, dict) else None
+                if isinstance(user_node, dict) and user_node.get("_writable") is True and isinstance(password_node, dict) and password_node.get("_writable") is True:
+                    ppp_base = f"InternetGatewayDevice.WANDevice.{wan_id}.WANConnectionDevice.{connection_device_id}.WANPPPConnection.{instance}"
                     break
-        if not has_ppp_username:
-            return jsonify(error="PPPoE kann erst aktiviert werden, wenn ein PPP-Profil mit Benutzername vorhanden ist"), 409
+            if ppp_base:
+                break
+        if not ppp_base:
+            return jsonify(error="PPPoE kann erst aktiviert werden, wenn ein beschreibbares PPP-Profil vorhanden ist"), 409
+        parameter_values.extend([
+            [f"{ppp_base}.Username", username, "xsd:string"],
+            [f"{ppp_base}.Password", password, "xsd:string"],
+        ])
 
     requested = "PPPoE" if mode == "PPPOE" else "RBE"
+    parameter_values.append([path, requested, "xsd:string"])
     task, status = nbi(
         "POST", f"/devices/{quote(device_id, safe='')}/tasks",
         params={"connection_request": ""},
-        body={"name": "setParameterValues", "parameterValues": [[path, requested, "xsd:string"]]},
+        body={"name": "setParameterValues", "parameterValues": parameter_values},
     )
     audit("Zugangsart geändert", device_id, f"{current or 'unbekannt'} -> {requested}")
     app.logger.warning("user=%s device=%s access_mode=%s->%s", session.get("user"), device_id, current, requested)
