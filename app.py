@@ -31,7 +31,7 @@ app.config.update(
 ACS_DEFAULT = os.environ["ACS_NBI_URL"].rstrip("/")
 ADMIN_USER = os.getenv("ADMIN_USER", "NoiSens")
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
-APP_VERSION = os.getenv("APP_VERSION", "1.26.2")
+APP_VERSION = os.getenv("APP_VERSION", "1.27.0")
 DB_PATH = os.getenv("USER_DB_PATH", "/data/users.db")
 MUTATING = {"POST", "PUT", "DELETE", "PATCH"}
 ROLES = {"admin", "operator", "viewer"}

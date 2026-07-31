@@ -52,13 +52,14 @@
   const mediaDetails=d=>{const access=deviceInfo(d).access;return access==='DSL'?dslDetails(d):access.includes('Fiber')?fiberDetails(d):''};
 
   document.addEventListener('DOMContentLoaded',()=>{
-    const originalPage=window.renderDevicePage,originalSection=window.renderDevicePageSection,originalWifi=window.renderWifi,originalVoice=window.renderVoice;
-    window.renderDevicePage=async function(){await originalPage.apply(this,arguments);document.querySelector('[data-device-section="tags"]')?.remove();renderCompactTags()};
-    window.renderWifi=function(panel){originalWifi.apply(this,arguments);append(panel,wifiDetails(state.device),'distributed-wifi-diagnostics')};
-    window.renderVoice=function(panel){originalVoice.apply(this,arguments);append(panel,voiceDetails(state.device),'distributed-voice-diagnostics')};
+    const originalPage=window.renderDevicePage,originalSection=window.renderDevicePageSection,originalWifi=window.renderWifi,originalVoice=window.renderVoice,originalNetwork=window.renderNetworkControls;
+    window.renderDevicePage=async function(){await originalPage.apply(this,arguments);document.querySelector('[data-device-section="tags"]')?.remove();document.querySelector('[data-device-section="diagnostics"]')?.remove();renderCompactTags()};
+    window.renderWifi=function(panel){originalWifi.apply(this,arguments);append(panel,wifiDetails(state.device),'distributed-wifi-diagnostics');renderEmbeddedDiagnostics(panel,['wifi'])};
+    window.renderVoice=function(panel){originalVoice.apply(this,arguments);append(panel,voiceDetails(state.device),'distributed-voice-diagnostics');renderEmbeddedDiagnostics(panel,['voice'])};
+    window.renderNetworkControls=function(panel){originalNetwork.apply(this,arguments);renderEmbeddedDiagnostics(panel,['lan'])};
     window.renderDevicePageSection=function(section){
       const result=originalSection.apply(this,arguments),panel=document.querySelector('#device-page-panel'),d=state.device;
-      if(section==='quality')append(panel,`<div class="section-title service-subtitle"><div><h2>Verbindung & Stabilität</h2><p>WAN-Sitzung, IPv6-Verfahren und historische Leitungswerte</p></div></div><div class="service-summary">${wanCards(d)}${ipv6Card(d)}</div><div class="service-details">${mediaDetails(d)}</div>`,'distributed-quality-diagnostics');
+      if(section==='quality'){append(panel,`<div class="section-title service-subtitle"><div><h2>Verbindung & Stabilität</h2><p>WAN-Sitzung, IPv6-Verfahren und historische Leitungswerte</p></div></div><div class="service-summary">${wanCards(d)}${ipv6Card(d)}</div><div class="service-details">${mediaDetails(d)}</div>`,'distributed-quality-diagnostics');renderEmbeddedDiagnostics(panel,['ping','quick'])}
       else if(section==='device')append(panel,`<div class="service-details">${timeCard(d)}${firmwareDetails(d)}</div>`,'distributed-device-diagnostics');
       else if(section==='management')append(panel,managementCard(d),'distributed-management-diagnostics');
       else if(section==='tags'&&state.role==='viewer')renderTags(panel);
