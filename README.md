@@ -3,7 +3,7 @@
   <h1>GenieACS GUI – ACS Client Control</h1>
   <p><strong>Moderne deutsche GenieACS-Weboberfläche für TR-069-Geräteverwaltung und AVM FRITZ!Box-Support.</strong></p>
   <p>
-    <img alt="Version 1.30.1" src="https://img.shields.io/badge/Version-1.30.1-087f8c">
+    <img alt="Version 1.30.2" src="https://img.shields.io/badge/Version-1.30.2-087f8c">
     <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776ab?logo=python&logoColor=white">
     <img alt="Docker" src="https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white">
     <img alt="GenieACS" src="https://img.shields.io/badge/GenieACS-NBI-0d9488">
@@ -16,7 +16,7 @@
 
 Der Schwerpunkt liegt auf einem einfachen und professionellen Service-Workflow für **AVM FRITZ!Box Cable, DSL, Mobile, Fiber und Ethernet-WAN**. ACS Client Control ergänzt die native GenieACS-Oberfläche um medienbezogene Qualitätswerte, Kundenkontext, rollenbasierte Bedienung und praxisnahe Supportfunktionen.
 
-> **Projektstatus:** Version 1.30.1 befindet sich in aktiver Entwicklung. Vor dem Einsatz in produktiven Netzen sollten Funktionen und Datenmodellpfade mit den eingesetzten CPE-Modellen getestet werden.
+> **Projektstatus:** Version 1.30.2 befindet sich in aktiver Entwicklung. Vor dem Einsatz in produktiven Netzen sollten Funktionen und Datenmodellpfade mit den eingesetzten CPE-Modellen getestet werden.
 
 Weitere Informationen bieten das [Changelog](CHANGELOG.md) und die [GitLab-Wiki](https://gitlab.noisens.de/nsens/acs-client-control/-/wikis/home).
 

@@ -8,6 +8,14 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.30.2] – 2026-07-31
+
+### Behoben
+
+- PPPoE-Benutzername und -Kennwort werden nun in einem eigenen GenieACS-Auftrag übertragen
+- die Umschaltung auf PPPoE wird erst nach erfolgreichem Abschluss des Zugangsdaten-Auftrags angelegt
+- bei Gerätefehler oder Zeitüberschreitung findet keine Umschaltung statt
+
 ## [1.30.1] – 2026-07-31
 
 ### Sicherheit
@@ -89,6 +97,7 @@ Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 - datenschutzsichere Projektdokumentation ohne produktive Kunden- oder Gerätedaten
 
 [Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.29.0...main
+[1.30.2]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.1...main
 [1.30.1]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.0...main
 [1.30.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.29.0...main
 [1.29.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/releases/v1.29.0

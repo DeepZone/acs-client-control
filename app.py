@@ -31,7 +31,7 @@ app.config.update(
 ACS_DEFAULT = os.environ["ACS_NBI_URL"].rstrip("/")
 ADMIN_USER = os.getenv("ADMIN_USER", "NoiSens")
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
-APP_VERSION = os.getenv("APP_VERSION", "1.30.1")
+APP_VERSION = os.getenv("APP_VERSION", "1.30.2")
 DB_PATH = os.getenv("USER_DB_PATH", "/data/users.db")
 MUTATING = {"POST", "PUT", "DELETE", "PATCH"}
 ROLES = {"admin", "operator", "viewer"}
@@ -1265,7 +1265,7 @@ def device_access_mode():
     if current == mode:
         return jsonify(error="Die gewählte Zugangsart ist bereits aktiv"), 409
 
-    parameter_values = []
+    credential_values = []
     if mode == "PPPOE":
         username = str(data.get("username", "")).strip()
         password = str(data.get("password", ""))
@@ -1287,21 +1287,49 @@ def device_access_mode():
                 break
         if not ppp_base:
             return jsonify(error="PPPoE kann erst aktiviert werden, wenn ein beschreibbares PPP-Profil vorhanden ist"), 409
-        parameter_values.extend([
+        credential_values.extend([
             [f"{ppp_base}.Username", username, "xsd:string"],
             [f"{ppp_base}.Password", password, "xsd:string"],
         ])
 
     requested = "PPPoE" if mode == "PPPOE" else "RBE"
-    parameter_values.append([path, requested, "xsd:string"])
-    task, status = nbi(
+    credentials_task = None
+    if credential_values:
+        credentials_task, _ = nbi(
+            "POST", f"/devices/{quote(device_id, safe='')}/tasks",
+            params={"connection_request": ""},
+            body={"name": "setParameterValues", "parameterValues": credential_values},
+        )
+        credentials_task_id = credentials_task.get("_id") if isinstance(credentials_task, dict) else None
+        if not credentials_task_id:
+            return jsonify(error="Der Auftrag für die PPPoE-Zugangsdaten konnte nicht überwacht werden; es wurde nicht umgeschaltet"), 502
+        completed = False
+        for _ in range(20):
+            fault_query = json.dumps({"_id": "task_" + str(credentials_task_id)}, separators=(",", ":"))
+            faults, _ = nbi("GET", "/faults", params={"query": fault_query})
+            if faults:
+                fault = faults[0]
+                detail = fault.get("detail", {}) if isinstance(fault, dict) else {}
+                message = detail.get("message") if isinstance(detail, dict) else None
+                return jsonify(error=f"PPPoE-Zugangsdaten wurden von der FRITZ!Box abgelehnt: {message or 'unbekannter Gerätefehler'}"), 409
+            task_query = json.dumps({"_id": credentials_task_id}, separators=(",", ":"))
+            pending, _ = nbi("GET", "/tasks", params={"query": task_query})
+            if not pending:
+                completed = True
+                break
+            time.sleep(0.75)
+        if not completed:
+            return jsonify(error="Zeitüberschreitung beim Übertragen der PPPoE-Zugangsdaten; die Zugangsart wurde nicht geändert"), 504
+        audit("PPPoE-Zugangsdaten übertragen", device_id, "Benutzername und Kennwort erfolgreich gesetzt")
+
+    switch_task, status = nbi(
         "POST", f"/devices/{quote(device_id, safe='')}/tasks",
         params={"connection_request": ""},
-        body={"name": "setParameterValues", "parameterValues": parameter_values},
+        body={"name": "setParameterValues", "parameterValues": [[path, requested, "xsd:string"]]},
     )
     audit("Zugangsart geändert", device_id, f"{current or 'unbekannt'} -> {requested}")
     app.logger.warning("user=%s device=%s access_mode=%s->%s", session.get("user"), device_id, current, requested)
-    return jsonify(task=task, previous=current, requested=requested), status
+    return jsonify(credentialsTask=credentials_task, switchTask=switch_task, previous=current, requested=requested), status
 
 
 @app.get("/api/provisions")
