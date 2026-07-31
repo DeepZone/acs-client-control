@@ -31,7 +31,7 @@ app.config.update(
 ACS_DEFAULT = os.environ["ACS_NBI_URL"].rstrip("/")
 ADMIN_USER = os.getenv("ADMIN_USER", "NoiSens")
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
-APP_VERSION = os.getenv("APP_VERSION", "1.25.1")
+APP_VERSION = os.getenv("APP_VERSION", "1.26.0")
 DB_PATH = os.getenv("USER_DB_PATH", "/data/users.db")
 MUTATING = {"POST", "PUT", "DELETE", "PATCH"}
 ROLES = {"admin", "operator", "viewer"}
@@ -551,6 +551,51 @@ def change_password():
     audit("Eigenes Passwort geändert", session["user"])
     app.logger.info("password-changed user=%s", session["user"])
     return jsonify(ok=True)
+
+
+@app.get("/api/profile")
+@logged_in
+def own_profile():
+    with db() as connection:
+        user = connection.execute(
+            "SELECT * FROM users WHERE id = ?", (session["user_id"],)
+        ).fetchone()
+    if not user:
+        return jsonify(error="Benutzer nicht gefunden"), 404
+    return jsonify(user_json(user))
+
+
+@app.put("/api/profile")
+@logged_in
+def update_own_profile():
+    data = request.get_json(silent=True) or {}
+    with db() as connection:
+        user = connection.execute(
+            "SELECT * FROM users WHERE id = ?", (session["user_id"],)
+        ).fetchone()
+        if not user:
+            return jsonify(error="Benutzer nicht gefunden"), 404
+        if not check_password_hash(user["password_hash"], str(data.get("currentPassword", ""))):
+            return jsonify(error="Aktuelles Passwort ist falsch"), 400
+        username = str(data.get("username", user["username"])).strip()
+        display_name = str(data.get("displayName", user["display_name"])).strip()
+        if len(username) < 3:
+            return jsonify(error="Benutzername muss mindestens 3 Zeichen lang sein"), 400
+        try:
+            connection.execute(
+                """UPDATE users SET username=?, display_name=?,
+                   updated_at=CURRENT_TIMESTAMP WHERE id=?""",
+                (username, display_name, user["id"]),
+            )
+        except sqlite3.IntegrityError:
+            return jsonify(error="Benutzername ist bereits vergeben"), 409
+        updated = connection.execute(
+            "SELECT * FROM users WHERE id = ?", (user["id"],)
+        ).fetchone()
+    session["user"] = updated["username"]
+    session["display_name"] = updated["display_name"]
+    audit("Eigenes Profil geändert", updated["username"])
+    return jsonify(user_json(updated))
 
 
 @app.get("/api/audit")
