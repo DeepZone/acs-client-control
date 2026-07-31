@@ -8,6 +8,12 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.30.3] – 2026-07-31
+
+### Behoben
+
+- die Rückmeldung „Bridges-Tab wird aktiviert/deaktiviert“ entspricht nun dem sichtbaren Zustand des Tabs
+
 ## [1.30.2] – 2026-07-31
 
 ### Behoben
@@ -97,6 +103,7 @@ Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 - datenschutzsichere Projektdokumentation ohne produktive Kunden- oder Gerätedaten
 
 [Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.29.0...main
+[1.30.3]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.2...main
 [1.30.2]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.1...main
 [1.30.1]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.0...main
 [1.30.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.29.0...main
