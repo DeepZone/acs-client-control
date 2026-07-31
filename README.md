@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="static/branding/acs-control-logo.png" alt="ACS Client Control" width="90">
-  <h1>ACS Client Control</h1>
-  <p><strong>Die übersichtliche Administrationsoberfläche für GenieACS und AVM FRITZ!Box-Geräte.</strong></p>
+  <img src="static/branding/acs-control-logo.png" alt="ACS Client Control – GenieACS GUI" width="90">
+  <h1>GenieACS GUI – ACS Client Control</h1>
+  <p><strong>Moderne deutsche GenieACS-Weboberfläche für TR-069-Geräteverwaltung und AVM FRITZ!Box-Support.</strong></p>
   <p>
     <img alt="Version 1.29.0" src="https://img.shields.io/badge/Version-1.29.0-087f8c">
     <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776ab?logo=python&logoColor=white">
@@ -12,7 +12,9 @@
   </p>
 </div>
 
-ACS Client Control bündelt Geräteverwaltung, Anschlussdiagnose, TR-069-Aktionen und betriebliche Auswertungen in einer modernen Weboberfläche. Das Projekt ergänzt GenieACS um eine auf den täglichen Support- und Netzbetrieb ausgerichtete Bedienoberfläche – mit besonderem Fokus auf AVM FRITZ!Box Cable, DSL, Mobile und Fiber.
+**ACS Client Control ist eine moderne GenieACS GUI für die zentrale Verwaltung von TR-069-/CWMP-Geräten.** Die deutschsprachige Weboberfläche verbindet sich mit der GenieACS NBI und bündelt CPE-Verwaltung, Anschlussdiagnose, Provisionierung, Aufgaben sowie betriebliche Auswertungen in einem übersichtlichen ACS-Dashboard.
+
+Der Schwerpunkt liegt auf einem einfachen und professionellen Service-Workflow für **AVM FRITZ!Box Cable, DSL, Mobile, Fiber und Ethernet-WAN**. ACS Client Control ergänzt die native GenieACS-Oberfläche um medienbezogene Qualitätswerte, Kundenkontext, rollenbasierte Bedienung und praxisnahe Supportfunktionen.
 
 > **Projektstatus:** Version 1.29.0 befindet sich in aktiver Entwicklung. Vor dem Einsatz in produktiven Netzen sollten Funktionen und Datenmodellpfade mit den eingesetzten CPE-Modellen getestet werden.
 
@@ -22,21 +24,30 @@ ACS Client Control bündelt Geräteverwaltung, Anschlussdiagnose, TR-069-Aktione
 
 *Die Abbildung ist eine eigens erstellte Demo mit fiktiven Zahlen und enthält keine Geräte-, Kunden- oder Betriebsdaten.*
 
-## Funktionen
+## Warum eine eigene GenieACS GUI?
+
+- **Zentrale GenieACS-Weboberfläche:** Geräte, Aufgaben, Fehler und Provisionierungen über die GenieACS API verwalten
+- **TR-069 Client Management:** Parameter lesen, Änderungen beauftragen und Ergebnisse nachvollziehbar auswerten
+- **FRITZ!Box-Serviceansicht:** Cable-, DSL-, Mobilfunk-, Fiber- und WAN-Daten passend zum jeweiligen Zugangsmedium darstellen
+- **Klare Support-Workflows:** Kundenbezug, Health-Bewertung, Traffic-Verlauf und Gerätediagnose an einem Ort
+- **Interner Mehrbenutzerbetrieb:** Rollen für Administratoren, Operatoren und rein lesende Benutzer
+
+## Funktionen der GenieACS-Weboberfläche
 
 | Bereich | Möglichkeiten |
 | --- | --- |
-| **Übersicht** | GenieACS-Verbindungsstatus, Gerätezahlen nach Zugangstechnik, Aufmerksamkeit, aktive Fehler, offene Aufträge und Gesamttraffic |
+| **Übersicht** | GenieACS-Verbindungsstatus, Verteilung der Zugangsmedien, Aufmerksamkeit, aktive Fehler, offene Aufträge und Gesamttraffic mit Zeitverlauf |
 | **Geräte** | Suche, Kundennummer, CRM-Kundenname, Health, Onlinezustand, WAN-Informationen, Uptime und Firmwarestand |
-| **Anschlussqualität** | Qualitätsbewertung und Detailwerte für Cable, DSL, Mobile und Fiber; DOCSIS-Kanal- und OFDM-Auswertung |
+| **Anschlussqualität** | Qualitätsbewertung und Detailwerte für Cable, DSL, Mobile, Fiber und Ethernet-WAN; DOCSIS-Kanal- und OFDM-Auswertung |
 | **WLAN & LAN** | WLAN-Instanzen, SSIDs, Clients, Kanäle, Verschlüsselung, Heimnetzgeräte, Ethernet-Ports, DHCP und IPv6 |
 | **Telefonie** | Rufnummern, SIP-Konten, Registrierungsstatus, Endgerätezuordnung und Qualitätszähler |
 | **Sicherheit** | Fernzugriff, Servicebenutzer, 2FA-Hinweise, UPnP, Portfreigaben, Exposed Host und DNS over TLS |
-| **Diagnose** | Ping, kombinierte Schnellprüfung sowie LAN-, WLAN- und Telefoniediagnosen mit nachvollziehbarem Auftragsstatus |
+| **Diagnose & Support** | In die passenden Geräteseiten eingebettete Ping-, LAN-, WLAN- und Telefonieprüfungen mit nachvollziehbarem Auftragsstatus |
 | **Betrieb** | Aufgaben und Fehlermeldungen, Aktivitäten, Dateien, Parameteransicht, Rohdaten und Expertenmodus |
-| **Integrationen** | Konfigurierbare GenieACS-NBI, EspoCRM-Kundenzuordnung, UDPST/TR-471 und individuelles Unternehmenslogo |
+| **Provisionierung** | GenieACS-Provision-Skripte und Presets lesen, anlegen, bearbeiten, zuweisen und einmalig auf Geräten ausführen |
+| **Integrationen** | Konfigurierbare GenieACS NBI, EspoCRM-Kundenzuordnung, UDPST/TR-471 und individuelles Unternehmenslogo |
 
-## Architektur
+## Architektur: GenieACS GUI, NBI und TR-069
 
 ```mermaid
 flowchart LR
@@ -48,16 +59,16 @@ flowchart LR
     C --> S[("SQLite-Datenvolume")]
 ```
 
-ACS Client Control spricht nicht direkt mit den Endgeräten. Geräteabfragen und Änderungen werden als GenieACS-Aufträge verarbeitet. Optionale Dienste lassen sich vollständig über die Admin-Konfiguration verwalten.
+ACS Client Control spricht nicht direkt mit den Endgeräten. Die Web-GUI nutzt die GenieACS NBI; Geräteabfragen und Änderungen werden als GenieACS-Aufträge über TR-069/CWMP verarbeitet. Optionale Dienste lassen sich vollständig über die Admin-Konfiguration verwalten.
 
-## Voraussetzungen
+## Voraussetzungen für die GenieACS-Weboberfläche
 
 - Docker Engine mit Docker Compose
 - ein erreichbarer GenieACS-NBI-Endpunkt
 - ein gemeinsames Docker-Netzwerk oder anderweitige Erreichbarkeit zwischen ACS Client Control und GenieACS
-- für den externen Betrieb: Reverse Proxy und gültiges TLS-Zertifikat
+- ein geschütztes internes Managementnetz
 
-## Schnellstart
+## GenieACS GUI mit Docker Compose starten
 
 Repository klonen und Konfiguration vorbereiten:
 
@@ -79,7 +90,9 @@ Anschließend mindestens `ADMIN_PASSWORD` und `SESSION_SECRET` in `.env` setzen 
 docker compose up -d --build
 ```
 
-Die Anwendung ist standardmäßig ausschließlich unter `127.0.0.1:8088` erreichbar. Diese sichere Voreinstellung eignet sich für die Veröffentlichung über einen lokalen Reverse Proxy.
+Die Anwendung ist standardmäßig ausschließlich unter `127.0.0.1:8088` erreichbar. Für den internen Zugriff kann der Port gezielt im Managementnetz veröffentlicht oder über einen internen Reverse Proxy bereitgestellt werden. Eine öffentliche Internetfreigabe ist nicht vorgesehen.
+
+Nach der Anmeldung wird die GenieACS-NBI-URL unter **Konfiguration** verwaltet. Die mitgelieferte Voreinstellung `http://genieacs:7557` eignet sich für ein gemeinsames Docker-Netzwerk.
 
 ## Umgebungsvariablen
 
@@ -102,11 +115,12 @@ Die Anwendung ist standardmäßig ausschließlich unter `127.0.0.1:8088` erreich
 
 Benutzer, Rollen, Audit-Ereignisse, Traffic-Messwerte und verschlüsselte Integrationseinstellungen werden im persistenten Volume `user_data` gespeichert.
 
-## Sicherheit
+## Sicherheit im internen ACS-Betrieb
 
 ACS Client Control kann Konfigurationsänderungen auf verwalteten Endgeräten auslösen und gehört deshalb in ein geschütztes Managementnetz.
 
-- Veröffentlichung nach außen nur über HTTPS und einen abgesicherten Reverse Proxy
+- ausschließlich in einem geschützten internen Managementnetz betreiben
+- keine direkte öffentliche Internetfreigabe der Weboberfläche vornehmen
 - starke, individuelle Kennwörter und möglichst restriktive Rollen verwenden
 - Zugriff auf GenieACS-NBI und CRM auf die notwendigen Systeme begrenzen
 - `.env`, Datenbanken, Volumes und Sicherungen niemals einchecken
