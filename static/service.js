@@ -60,6 +60,7 @@
       if(section==='quality')append(panel,`<div class="section-title service-subtitle"><div><h2>Verbindung & Stabilität</h2><p>WAN-Sitzung, IPv6-Verfahren und historische Leitungswerte</p></div></div><div class="service-summary">${wanCards(d)}${ipv6Card(d)}</div><div class="service-details">${mediaDetails(d)}</div>`,'distributed-quality-diagnostics');
       else if(section==='device')append(panel,`<div class="service-details">${timeCard(d)}${firmwareDetails(d)}</div>`,'distributed-device-diagnostics');
       else if(section==='management')append(panel,managementCard(d),'distributed-management-diagnostics');
+      else if(section==='tags'&&state.role==='viewer')renderTags(panel);
       return result;
     };
   });
