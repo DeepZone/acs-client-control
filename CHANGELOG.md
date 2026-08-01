@@ -8,6 +8,12 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.32.1] – 2026-08-01
+
+### Behoben
+
+- Der Inform-Abgleich verwendet für virtuelle Health-Werte ausschließlich gültige, vollständig benannte GenieACS-Parameterpfade. Dadurch entstehen keine `Invalid parameter path`-Faults mehr.
+
 ## [1.32.0] – 2026-08-01
 
 ### Hinzugefügt
@@ -129,8 +135,9 @@ Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 - Lizenzierung unter der NoiSens No-Derivatives Software License 1.0
 - datenschutzsichere Projektdokumentation ohne produktive Kunden- oder Gerätedaten
 
-[Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.0...main
-[1.32.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.31.1...main
+[Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.1...main
+[1.32.1]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.0...main
+[1.32.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.31.1...v1.32.0
 [1.31.1]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.3...v1.31.1
 [1.31.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.3...486f2a9
 [1.30.3]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.2...v1.30.3

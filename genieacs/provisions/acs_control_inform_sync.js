@@ -65,4 +65,21 @@ refresh(wlan + ".AssociatedDevice.*.AssociatedDeviceAuthenticationState", fiftee
 
 // Re-evaluate derived values after their source parameters were refreshed.
 declare("VirtualParameters.CustomerNumber", {value: hourly});
-declare("VirtualParameters.*Status", {value: fifteenMinutes});
+for (const parameter of [
+  "CableLockStatus",
+  "CableSignalStatus",
+  "CableUpstreamStatus",
+  "DslCapacityStatus",
+  "DslLinkStatus",
+  "DslSignalStatus",
+  "DslStabilityStatus",
+  "FiberLinkStatus",
+  "FiberRxStatus",
+  "FiberStabilityStatus",
+  "FiberTxStatus",
+  "MobileLinkStatus",
+  "MobileRsrpStatus",
+  "MobileRsrqStatus",
+]) {
+  declare("VirtualParameters." + parameter, {value: fifteenMinutes});
+}
