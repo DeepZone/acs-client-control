@@ -8,6 +8,13 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.32.2] – 2026-08-01
+
+### Behoben
+
+- Die Health-Bewertung berücksichtigt nur noch Qualitätswerte des aktiven Zugangsmediums. Veraltete Fiber-, Cable- oder Mobilfunkwerte können einen DSL-Anschluss nicht mehr fälschlich als kritisch markieren.
+- ausschließlich unbekannte medienspezifische Werte werden als `Unbekannt` statt als `Gut` dargestellt.
+
 ## [1.32.1] – 2026-08-01
 
 ### Behoben
@@ -135,8 +142,9 @@ Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 - Lizenzierung unter der NoiSens No-Derivatives Software License 1.0
 - datenschutzsichere Projektdokumentation ohne produktive Kunden- oder Gerätedaten
 
-[Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.1...main
-[1.32.1]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.0...main
+[Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.2...main
+[1.32.2]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.1...main
+[1.32.1]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.0...v1.32.1
 [1.32.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.31.1...v1.32.0
 [1.31.1]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.3...v1.31.1
 [1.31.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.3...486f2a9

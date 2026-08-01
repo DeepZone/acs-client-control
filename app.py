@@ -31,7 +31,7 @@ app.config.update(
 ACS_DEFAULT = os.environ["ACS_NBI_URL"].rstrip("/")
 ADMIN_USER = os.getenv("ADMIN_USER", "NoiSens")
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
-APP_VERSION = os.getenv("APP_VERSION", "1.32.1")
+APP_VERSION = os.getenv("APP_VERSION", "1.32.2")
 DB_PATH = os.getenv("USER_DB_PATH", "/data/users.db")
 MUTATING = {"POST", "PUT", "DELETE", "PATCH"}
 ROLES = {"admin", "operator", "viewer"}
@@ -336,6 +336,14 @@ def normalized_access(value):
             "X_AVM-DE_Fiber": "Fiber", "Ethernet": "WAN"}.get(str(value), str(value or "—"))
 
 
+HEALTH_KEYS_BY_ACCESS = {
+    "Cable": ("CableSignalStatus", "CableUpstreamStatus", "CableLockStatus"),
+    "DSL": ("DslLinkStatus", "DslSignalStatus", "DslStabilityStatus", "DslCapacityStatus"),
+    "Mobile": ("MobileLinkStatus", "MobileRsrpStatus", "MobileRsrqStatus"),
+    "Fiber": ("FiberLinkStatus", "FiberRxStatus", "FiberTxStatus", "FiberStabilityStatus"),
+}
+
+
 def device_health(device):
     last = device.get("_lastInform")
     if isinstance(last, dict):
@@ -345,20 +353,18 @@ def device_health(device):
             return "Offline"
     except Exception:
         return "Offline"
-    keys = ("CableSignalStatus", "CableUpstreamStatus", "CableLockStatus", "DslLinkStatus",
-            "DslSignalStatus", "DslStabilityStatus", "DslCapacityStatus", "MobileLinkStatus",
-            "MobileRsrpStatus", "MobileRsrqStatus", "FiberLinkStatus", "FiberRxStatus",
-            "FiberTxStatus", "FiberStabilityStatus")
+    raw_access = parameter_value(device, "InternetGatewayDevice.WANDevice.1.WANCommonInterfaceConfig.WANAccessType")
+    access = normalized_access(raw_access)
+    keys = HEALTH_KEYS_BY_ACCESS.get(access, ())
     values = [str(parameter_value(device, f"VirtualParameters.{key}", "")) for key in keys]
     joined = " ".join(values).lower()
     if any(word in joined for word in ("krit", "offline", "lock fehlt")):
         return "Kritisch"
     if any(word in joined for word in ("warn", "auffällig")):
         return "Warnung"
-    if any(values):
+    if any(value and value.lower() not in {"unbekannt", "unknown", "—"} for value in values):
         return "Gut"
-    access = parameter_value(device, "InternetGatewayDevice.WANDevice.1.WANCommonInterfaceConfig.WANAccessType")
-    if access == "Ethernet":
+    if raw_access == "Ethernet":
         link = str(parameter_value(device, "InternetGatewayDevice.WANDevice.1.WANCommonInterfaceConfig.PhysicalLinkStatus", ""))
         return "Gut" if link.lower() == "up" else "Kritisch"
     return "Unbekannt"
