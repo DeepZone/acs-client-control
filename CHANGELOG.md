@@ -8,6 +8,34 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.35.1] – 2026-08-01
+
+### Hinzugefügt
+
+- administrativ konfigurierbare Vorlage für einen USP-Standardcontroller mit Endpoint-ID, Transport, Host, Port, MQTT-Topics, Zugangsdaten, Client-ID-Vorlage und Zugriffsrechten
+- Ein-Klick-Einrichtung des gespeicherten USP-Standardcontrollers auf geeigneten FRITZ!Box-Geräten
+- Platzhalter `[[SERIAL]]` und `[[DEVICE_ID]]` für gerätespezifische MQTT-Client-IDs
+
+### Behoben
+
+- GenieACS-`addObject`-Aufträge verwenden den AVM-Objektpfad ohne abschließenden Punkt, damit neue USP-Controller auch auf bislang unkonfigurierten Geräten angelegt werden können
+- das Kennwort der USP-Vorlage wird verschlüsselt gespeichert, nicht an den Browser zurückgegeben und bei leerer Eingabe beibehalten
+
+## [1.35.0] – 2026-08-01
+
+### Hinzugefügt
+
+- grafische Pegelanzeigen im einheitlichen FRITZ!-Design für Cable, DSL, Mobilfunk und Fiber
+- farbige Qualitätsbereiche, Istwert-Markierung, Sollbereich und technische Einheit für jeden verfügbaren Messwert
+- Cable-Auswertung für durchschnittliches MSE/MER, Upstream-Sendepegel und Pegelspreizung
+- DSL-Auswertung für Störabstand und Leitungsdämpfung in beide Richtungen
+- Mobilfunk-Auswertung für RSRP, RSRQ und RSSI
+- Fiber-Auswertung für optischen Empfangs- und Sendepegel
+
+### Geändert
+
+- Qualitätsgrafiken werden nur angezeigt, wenn das Gerät den jeweiligen Messwert tatsächlich liefert
+
 ## [1.34.0] – 2026-08-01
 
 ### Hinzugefügt

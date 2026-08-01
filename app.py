@@ -31,7 +31,7 @@ app.config.update(
 ACS_DEFAULT = os.environ["ACS_NBI_URL"].rstrip("/")
 ADMIN_USER = os.getenv("ADMIN_USER", "NoiSens")
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
-APP_VERSION = os.getenv("APP_VERSION", "1.34.0")
+APP_VERSION = os.getenv("APP_VERSION", "1.35.1")
 DB_PATH = os.getenv("USER_DB_PATH", "/data/users.db")
 MUTATING = {"POST", "PUT", "DELETE", "PATCH"}
 ROLES = {"admin", "operator", "viewer"}
@@ -1215,7 +1215,7 @@ def device_action():
     tasks = {
         "refresh": {"name": "refreshObject", "objectName": data.get("objectName", "")},
         "set": {"name": "setParameterValues", "parameterValues": data.get("parameterValues", [])},
-        "addObject": {"name": "addObject", "objectName": data.get("objectName", ""),
+        "addObject": {"name": "addObject", "objectName": str(data.get("objectName", "")).rstrip("."),
                       "parameterValues": data.get("parameterValues", [])},
         "deleteObject": {"name": "deleteObject", "objectName": data.get("objectName", "")},
         "reboot": {"name": "reboot"},
@@ -1520,6 +1520,157 @@ def crm_settings_get():
 @require_roles("admin")
 def acs_settings_get():
     return jsonify(url=setting("acs_nbi_url", ACS_DEFAULT))
+
+
+USP_TEMPLATE_DEFAULTS = {
+    "endpoint": "usp:noisens:controller",
+    "host": "usp.noisens.de",
+    "port": 8883,
+    "transport": "mqtt",
+    "username": "",
+    "provisioningCode": "",
+    "clientCertificate": "None",
+    "controllerTopic": "usp/controller",
+    "responseTopic": "usp/agent/[[EID]]",
+    "clientIdTemplate": "fritzbox-[[SERIAL]]",
+    "path": "/usp",
+    "enabled": True,
+    "rights": {name: True for name in ("WiFi", "Controller", "Mesh", "Internet", "System", "VoIP")},
+}
+
+
+def usp_template():
+    raw = setting("usp_controller_template", "")
+    if not raw:
+        return {**USP_TEMPLATE_DEFAULTS, "rights": dict(USP_TEMPLATE_DEFAULTS["rights"])}
+    try:
+        stored = json.loads(raw)
+    except (TypeError, json.JSONDecodeError):
+        stored = {}
+    template = {**USP_TEMPLATE_DEFAULTS, **stored}
+    template["rights"] = {**USP_TEMPLATE_DEFAULTS["rights"], **stored.get("rights", {})}
+    return template
+
+
+def validated_usp_template(data, previous=None):
+    previous = previous or {}
+    transport = str(data.get("transport", "mqtt")).strip().lower()
+    if transport not in {"mqtt", "websocket"}:
+        raise ValueError("USP-Transport muss MQTT oder WebSocket sein")
+    endpoint = str(data.get("endpoint", "")).strip()
+    host = str(data.get("host", "")).strip()
+    if not endpoint or len(endpoint) > 64:
+        raise ValueError("Endpoint-ID fehlt oder ist zu lang")
+    if not host or len(host) > 255 or "://" in host:
+        raise ValueError("Host muss als FQDN oder IP-Adresse ohne Protokoll angegeben werden")
+    try:
+        port = int(data.get("port", 8883 if transport == "mqtt" else 443))
+    except (TypeError, ValueError):
+        raise ValueError("Ungültiger USP-Port")
+    if not 1 <= port <= 65535:
+        raise ValueError("USP-Port muss zwischen 1 und 65535 liegen")
+    certificate = str(data.get("clientCertificate", "None"))
+    if certificate not in {"None", "DeviceCert", "TR069Cert", "Other"}:
+        raise ValueError("Ungültiges Client-Zertifikat")
+    password = str(data.get("password", "")) or str(previous.get("password", ""))
+    return {
+        "endpoint": endpoint,
+        "host": host,
+        "port": port,
+        "transport": transport,
+        "username": str(data.get("username", "")).strip(),
+        "password": password,
+        "provisioningCode": str(data.get("provisioningCode", "")).strip(),
+        "clientCertificate": certificate,
+        "controllerTopic": str(data.get("controllerTopic", "")).strip(),
+        "responseTopic": str(data.get("responseTopic", "")).strip(),
+        "clientIdTemplate": str(data.get("clientIdTemplate", "")).strip(),
+        "path": str(data.get("path", "/usp")).strip(),
+        "enabled": bool(data.get("enabled", True)),
+        "rights": {name: bool((data.get("rights") or {}).get(name, False))
+                   for name in ("WiFi", "Controller", "Mesh", "Internet", "System", "VoIP")},
+    }
+
+
+@app.get("/api/usp/template")
+@logged_in
+@require_roles("admin")
+def usp_template_get():
+    template = usp_template()
+    public = {key: value for key, value in template.items() if key != "password"}
+    public["passwordConfigured"] = bool(template.get("password"))
+    public["configured"] = bool(setting("usp_controller_template", ""))
+    return jsonify(public)
+
+
+@app.put("/api/usp/template")
+@logged_in
+@require_roles("admin")
+def usp_template_put():
+    data = request.get_json(silent=True) or {}
+    try:
+        template = validated_usp_template(data, usp_template())
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+    if template["transport"] == "mqtt" and not template["controllerTopic"]:
+        return jsonify(error="MQTT-Controller-Topic fehlt"), 400
+    if not template["password"]:
+        return jsonify(error="Kennwort für den USP-Controller fehlt"), 400
+    save_setting("usp_controller_template", json.dumps(template, separators=(",", ":")), encrypted=True)
+    audit("usp.template.update", template["endpoint"], f"{template['transport']} {template['host']}:{template['port']}")
+    return jsonify(ok=True, configured=True, passwordConfigured=True)
+
+
+@app.post("/api/device/usp/template")
+@logged_in
+@require_roles("admin")
+def usp_template_apply():
+    data = request.get_json(silent=True) or {}
+    device_id = str(data.get("deviceId", "")).strip()
+    if not device_id:
+        return jsonify(error="Geräte-ID fehlt"), 400
+    if not setting("usp_controller_template", ""):
+        return jsonify(error="Unter Konfiguration ist noch kein USP-Standardcontroller gespeichert"), 400
+    template = usp_template()
+    query = json.dumps({"_id": device_id}, separators=(",", ":"))
+    devices, _ = nbi("GET", "/devices", params={"query": query})
+    if not devices:
+        return jsonify(error="Gerät nicht gefunden"), 404
+    device_data = devices[0]
+    management = device_data.get("InternetGatewayDevice", {}).get("ManagementServer", {})
+    allowed = parameter_value(device_data, "InternetGatewayDevice.ManagementServer.X_AVM-DE_USPControllerAddAllowed")
+    if allowed is not True:
+        return jsonify(error="Die FRITZ!Box erlaubt das Hinzufügen eines USP-Controllers derzeit nicht"), 409
+    controllers = management.get("X_AVM-DE_USPController", {})
+    for key, controller in controllers.items():
+        if key.startswith("_") or not isinstance(controller, dict):
+            continue
+        if parameter_value(controller, "EndpointID") == template["endpoint"]:
+            return jsonify(error="Dieser USP-Standardcontroller ist auf dem Gerät bereits vorhanden"), 409
+    serial = str(parameter_value(device_data, "InternetGatewayDevice.DeviceInfo.SerialNumber", device_id.rsplit("-", 1)[-1]))
+    client_id = template["clientIdTemplate"].replace("[[SERIAL]]", serial).replace("[[DEVICE_ID]]", device_id)
+    values = [
+        ["Enable", template["enabled"], "xsd:boolean"], ["UseTLS", True, "xsd:boolean"],
+        ["EndpointID", template["endpoint"], "xsd:string"], ["Host", template["host"], "xsd:string"],
+        ["Username", template["username"], "xsd:string"], ["Password", template["password"], "xsd:string"],
+        ["Port", template["port"], "xsd:unsignedInt"], ["MTP", template["transport"], "xsd:string"],
+        ["ProvisioningCode", template["provisioningCode"], "xsd:string"],
+        ["ClientCertificate", template["clientCertificate"], "xsd:string"],
+    ]
+    if template["transport"] == "mqtt":
+        values.extend([["MQTTControllerTopic", template["controllerTopic"], "xsd:string"],
+                       ["MQTTResponseTopic", template["responseTopic"], "xsd:string"],
+                       ["MQTTClientID", client_id, "xsd:string"]])
+    else:
+        values.append(["Path", template["path"], "xsd:string"])
+    values.extend([[f"AccessRights.{name}", enabled, "xsd:boolean"]
+                   for name, enabled in template["rights"].items()])
+    encoded = quote(device_id, safe="")
+    task, status = nbi("POST", f"/devices/{encoded}/tasks", params={"connection_request": ""},
+                       body={"name": "addObject", "objectName": "InternetGatewayDevice.ManagementServer.X_AVM-DE_USPController",
+                             "parameterValues": values})
+    audit("usp.template.apply", device_id, template["endpoint"])
+    return jsonify(ok=True, task=task), status
 
 
 CUSTOM_LOGO_PATH = "/data/custom-company-logo"
