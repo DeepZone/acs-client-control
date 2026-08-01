@@ -20,6 +20,14 @@ refresh("InternetGatewayDevice.ManagementServer.PeriodicInformEnable", hourly, d
 refresh("InternetGatewayDevice.ManagementServer.PeriodicInformInterval", hourly, daily);
 refresh("InternetGatewayDevice.ManagementServer.ConnectionRequestURL", hourly, daily);
 refresh("InternetGatewayDevice.ManagementServer.X_AVM-DE_ConnectionRequestEnable", hourly, daily);
+refresh("InternetGatewayDevice.ManagementServer.X_AVM-DE_USPControllerAddAllowed", hourly, daily);
+refresh("InternetGatewayDevice.ManagementServer.X_AVM-DE_USPControllerNumberOfEntries", hourly, daily);
+for (const parameter of ["Enable", "UseTLS", "EndpointID", "Host", "Username", "Path", "Port", "MTP", "ProvisioningCode", "UseTR069ClientCert", "ClientCertificate", "MQTTControllerTopic", "MQTTResponseTopic", "MQTTClientID"]) {
+  refresh("InternetGatewayDevice.ManagementServer.X_AVM-DE_USPController.*." + parameter, hourly, daily);
+}
+for (const right of ["WiFi", "Controller", "Mesh", "Internet", "System", "VoIP"]) {
+  refresh("InternetGatewayDevice.ManagementServer.X_AVM-DE_USPController.*.AccessRights." + right, hourly, daily);
+}
 
 // WAN state, addressing, DNS and traffic counters
 refresh("InternetGatewayDevice.WANDevice.*.WANCommonInterfaceConfig.WANAccessType", daily, daily);

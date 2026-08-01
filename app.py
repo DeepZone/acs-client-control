@@ -31,7 +31,7 @@ app.config.update(
 ACS_DEFAULT = os.environ["ACS_NBI_URL"].rstrip("/")
 ADMIN_USER = os.getenv("ADMIN_USER", "NoiSens")
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
-APP_VERSION = os.getenv("APP_VERSION", "1.33.0")
+APP_VERSION = os.getenv("APP_VERSION", "1.34.0")
 DB_PATH = os.getenv("USER_DB_PATH", "/data/users.db")
 MUTATING = {"POST", "PUT", "DELETE", "PATCH"}
 ROLES = {"admin", "operator", "viewer"}
@@ -1201,6 +1201,12 @@ def device_action():
     data = request.get_json(silent=True) or {}
     device_id = data.get("deviceId", "")
     action = data.get("action", "")
+    usp_prefix = "InternetGatewayDevice.ManagementServer.X_AVM-DE_USPController"
+    usp_object = str(data.get("objectName", "")).startswith(usp_prefix)
+    usp_values = any(isinstance(value, list) and value and str(value[0]).startswith(usp_prefix)
+                     for value in data.get("parameterValues", []))
+    if (usp_object or usp_values) and session.get("role") != "admin":
+        return jsonify(error="USP-Controller dürfen ausschließlich von Administratoren geändert werden"), 403
     if action in {"factoryReset", "deleteDevice"} and session.get("role") != "admin":
         return jsonify(error="Diese kritische Aktion ist Administratoren vorbehalten"), 403
     encoded = quote(device_id, safe="")

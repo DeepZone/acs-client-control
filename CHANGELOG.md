@@ -8,6 +8,24 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.34.0] – 2026-08-01
+
+### Hinzugefügt
+
+- vollständige, modellkonforme Verwaltung von AVM-USP-/TR-369-Controllern unter „ACS- & USP-Verwaltung“
+- Controller über MQTT oder WebSocket anzeigen, anlegen, bearbeiten, aktivieren, deaktivieren und löschen
+- Unterstützung für Endpoint-ID, Host, Port, Benutzername, Kennwortwechsel, Pfad, Provisioning-Code, MQTT-Topics, MQTT-Client-ID und Client-Zertifikat
+- granulare USP-Zugriffsrechte für WLAN, weitere Controller, Mesh, Internet, System und VoIP
+- Anzeige der durch den Benutzer in der FRITZ!Box erteilten ACS-Freigabe sowie schreibgeschützter FRITZ!OS-Systemcontroller
+- Inform-Abgleich für USP-Freigabe, Controllerinstanzen, Transportkonfiguration und Zugriffsrechte
+
+### Sicherheit
+
+- USP-Änderungen sind serverseitig ausschließlich Administratoren gestattet
+- TLS ist für alle konfigurierten Controller verpflichtend aktiviert
+- Kennwörter werden nie ausgelesen und nur bei ausdrücklicher Neueingabe übertragen
+- Anlegen, Ändern und Löschen erfordern jeweils eine Sicherheitsbestätigung
+
 ## [1.33.0] – 2026-08-01
 
 ### Hinzugefügt
@@ -156,8 +174,9 @@ Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 - Lizenzierung unter der NoiSens No-Derivatives Software License 1.0
 - datenschutzsichere Projektdokumentation ohne produktive Kunden- oder Gerätedaten
 
-[Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.33.0...main
-[1.33.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.2...main
+[Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.34.0...main
+[1.34.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.33.0...main
+[1.33.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.2...v1.33.0
 [1.32.2]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.1...v1.32.2
 [1.32.1]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.0...v1.32.1
 [1.32.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.31.1...v1.32.0
