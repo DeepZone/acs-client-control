@@ -8,6 +8,18 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.32.0] – 2026-08-01
+
+### Hinzugefügt
+
+- neue GenieACS-Provision `acs_control_inform_sync` zum gezielten Nachladen fehlender oder veralteter AVM-Parameter während einer vom Gerät eröffneten Inform-Sitzung
+- passendes AVM-Preset mit gestaffelten Aktualisierungsintervallen für Geräte-, WAN-, DNS-, Traffic-, LAN- und WLAN-Werte
+
+### Geändert
+
+- Änderungen bleiben auch bei nicht erreichbarem Connection-Request-Endpunkt als GenieACS-Auftrag erhalten und werden beim nächsten Inform verarbeitet
+- umfangreiche Parameterbereiche werden abhängig von ihrer Änderungsfrequenz nur alle 5 Minuten, 15 Minuten, stündlich oder täglich nachgeladen
+
 ## [1.31.1] – 2026-07-31
 
 ### Geändert
@@ -117,7 +129,8 @@ Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 - Lizenzierung unter der NoiSens No-Derivatives Software License 1.0
 - datenschutzsichere Projektdokumentation ohne produktive Kunden- oder Gerätedaten
 
-[Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.31.1...main
+[Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.0...main
+[1.32.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.31.1...main
 [1.31.1]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.3...v1.31.1
 [1.31.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.3...486f2a9
 [1.30.3]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.2...v1.30.3

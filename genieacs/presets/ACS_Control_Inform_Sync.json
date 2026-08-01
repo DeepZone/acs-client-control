@@ -1,0 +1,13 @@
+{
+  "weight": 20,
+  "channel": "acs-control-inform-sync",
+  "precondition": "InternetGatewayDevice.DeviceInfo.Manufacturer = \"AVM\"",
+  "events": {},
+  "configurations": [
+    {
+      "type": "provision",
+      "name": "acs_control_inform_sync",
+      "args": null
+    }
+  ]
+}
