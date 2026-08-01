@@ -8,6 +8,20 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.33.0] – 2026-08-01
+
+### Hinzugefügt
+
+- eigener Bereich „Mobilfunktelefonie“ auf der Telefonieseite für native SIM-basierte Sprachdienste, klar getrennt von SIP-Konten
+- Anzeige von Voice-/Datenregistrierung, Mobilfunkrufnummer (sofern vom CPE geliefert), Voice-PDN, Voice-APN, Voice-Benutzername, Provider und Funktechnik
+- modellabhängige Konfiguration von Voice-PDN, Voice-APN und Zugangsdaten sowie von Mobilfunk-MSN und Anzeigename bei unterstützten USB-Mobilfunksticks
+- Inform-Abgleich für integrierte LTE/5G-Modems, AVM-LTE-Objekte, USB-Mobilfunksticks und Telekom-spezifische SIM-/MSISDN-Werte
+
+### Sicherheit
+
+- Voice-Kennwörter werden nicht ausgelesen und nur bei ausdrücklicher Neueingabe an das Gerät übertragen
+- die vom Provider vorgegebene Mobilfunkrufnummer bleibt bei integrierten Modems schreibgeschützt
+
 ## [1.32.2] – 2026-08-01
 
 ### Behoben
@@ -142,8 +156,9 @@ Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 - Lizenzierung unter der NoiSens No-Derivatives Software License 1.0
 - datenschutzsichere Projektdokumentation ohne produktive Kunden- oder Gerätedaten
 
-[Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.2...main
-[1.32.2]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.1...main
+[Unreleased]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.33.0...main
+[1.33.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.2...main
+[1.32.2]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.1...v1.32.2
 [1.32.1]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.32.0...v1.32.1
 [1.32.0]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.31.1...v1.32.0
 [1.31.1]: https://gitlab.noisens.de/nsens/acs-client-control/-/compare/v1.30.3...v1.31.1

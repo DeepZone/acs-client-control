@@ -63,6 +63,23 @@ refresh(wlan + ".AssociatedDevice.*.AssociatedDeviceMacAddress", fifteenMinutes,
 refresh(wlan + ".AssociatedDevice.*.AssociatedDeviceIPAddress", fifteenMinutes, hourly);
 refresh(wlan + ".AssociatedDevice.*.AssociatedDeviceAuthenticationState", fifteenMinutes, hourly);
 
+// Native mobile telephony (separate from SIP VoiceService). Password fields
+// are intentionally not read because FRITZ!OS returns them empty.
+const mobile = "InternetGatewayDevice.WANDevice.*.X_ARCOR_NET_LTEModem";
+for (const parameter of ["EnableVoIPPDN", "VoiceAPNName", "PPPUsernameVoIP", "NetworkStatus", "Provider", "CurrentAccessTechnology"]) {
+  refresh(mobile + "." + parameter, fifteenMinutes, daily);
+}
+const mobileConnection = "InternetGatewayDevice.WANDevice.*.WANConnectionDevice.*";
+for (const parameter of ["EnableVoIPPDN", "APN_VoIP", "PPPUsernameVoIP", "NetworkStatus", "Provider", "CurrentAccessTechnology"]) {
+  refresh(mobileConnection + ".X_AVM-DE_WANLTELinkConfig." + parameter, fifteenMinutes, daily);
+}
+for (const parameter of ["MobileTelephonyMSN", "MobileTelephonyDisplayname"]) {
+  refresh(mobileConnection + ".X_AVM-DE_WANUMTSLinkConfig." + parameter, hourly, daily);
+}
+for (const parameter of ["SIMStatus", "MSISDN"]) {
+  refresh(mobileConnection + ".X_T-ONLINE-DE_LTE.SIMCard." + parameter, hourly, daily);
+}
+
 // Re-evaluate derived values after their source parameters were refreshed.
 declare("VirtualParameters.CustomerNumber", {value: hourly});
 for (const parameter of [
