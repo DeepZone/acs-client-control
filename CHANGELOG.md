@@ -8,6 +8,12 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.35.2] – 2026-08-11
+
+### Behoben
+
+- USP-Controller-Formular merkt sich das Formularelement vor dem asynchronen Speichern; dadurch tritt nach erfolgreicher Übermittlung kein JavaScript-Fehler mehr beim Zugriff auf `elements` auf
+
 ## [1.35.1] – 2026-08-01
 
 ### Hinzugefügt
