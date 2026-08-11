@@ -8,6 +8,13 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.35.4] – 2026-08-11
+
+### Geändert
+
+- DSL-Spektren entsprechen nun der FRITZ!-artigen USP-Control-Darstellung: gefüllte Downstream-/Upstream-Flächen, Träger- und Frequenzachse sowie einheitliche Legende
+- AVM-Skalierung der TR-069-Testparameter wird berücksichtigt: SNR und QLN in 0,5-dB-Schritten, HLOG in 0,1-dB-Schritten
+
 ## [1.35.3] – 2026-08-11
 
 ### Hinzugefügt
