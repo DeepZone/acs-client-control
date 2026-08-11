@@ -8,6 +8,13 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.35.6] – 2026-08-11
+
+### Hinzugefügt
+
+- QLN-Karte mit Erläuterung zum Leitungsgrundrauschen und eigener Spektralgrafik, sobald AVM die Werte liefert
+- transparenter Hinweis mit den erwarteten TR-069-Parametern, wenn eine FRITZ!Box QLN noch nicht übermittelt
+
 ## [1.35.5] – 2026-08-11
 
 ### Behoben
