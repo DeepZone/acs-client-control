@@ -8,6 +8,18 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.35.3] – 2026-08-11
+
+### Hinzugefügt
+
+- TR-069-Spektraldiagramme für DSL: HLOG (Leitungsdämpfung), QLN (Grundrauschen) und SNR je Träger, jeweils für Downstream und Upstream
+- DOCSIS-Frequenzdiagramme für Downstream-MSE und Upstream-Sendepegel auf Basis der tatsächlich von der FRITZ!Box gelieferten Kanäle
+
+### Geändert
+
+- OFDM/OFDMA wird nicht als angenommene Messquelle behandelt: Es erscheint ausschließlich, wenn ein Gerät konkrete entsprechende Parameter liefert
+- nicht verfügbare Spektral- oder Kanalwerte bleiben ausgeblendet
+
 ## [1.35.2] – 2026-08-11
 
 ### Behoben
