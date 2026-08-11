@@ -8,6 +8,12 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.35.5] – 2026-08-11
+
+### Behoben
+
+- DSL-HLOG-, QLN- und SNR-Spektren verwenden die AVM-Abtastung von 16 Trägern je Listenwert; die Grafik belegt damit die korrekte vollständige Trägerachse statt nur den linken Bereich
+
 ## [1.35.4] – 2026-08-11
 
 ### Geändert
