@@ -8,6 +8,12 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.35.7] – 2026-08-12
+
+### Hinzugefügt
+
+- feststehendes, dezentes FRITZ!Box-Motiv in der rechten unteren Ecke als transparenter Hintergrund der Oberfläche
+
 ## [1.35.6] – 2026-08-11
 
 ### Hinzugefügt
