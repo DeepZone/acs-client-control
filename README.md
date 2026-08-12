@@ -3,7 +3,7 @@
   <h1>GenieACS GUI – ACS Client Control</h1>
   <p><strong>Moderne deutsche GenieACS-Weboberfläche für TR-069-Geräteverwaltung und AVM FRITZ!Box-Support.</strong></p>
   <p>
-    <img alt="Version 1.35.8" src="https://img.shields.io/badge/Version-1.35.8-087f8c">
+    <img alt="Version 1.36.0" src="https://img.shields.io/badge/Version-1.36.0-087f8c">
     <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776ab?logo=python&logoColor=white">
     <img alt="Docker" src="https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white">
     <img alt="GenieACS" src="https://img.shields.io/badge/GenieACS-NBI-0d9488">
@@ -16,7 +16,7 @@
 
 Der Schwerpunkt liegt auf einem einfachen und professionellen Service-Workflow für **AVM FRITZ!Box Cable, DSL, Mobile, Fiber und Ethernet-WAN**. ACS Client Control ergänzt die native GenieACS-Oberfläche um medienbezogene Qualitätswerte, Kundenkontext, rollenbasierte Bedienung und praxisnahe Supportfunktionen.
 
-> **Projektstatus:** Version 1.35.8 befindet sich in aktiver Entwicklung. Vor dem Einsatz in produktiven Netzen sollten Funktionen und Datenmodellpfade mit den eingesetzten CPE-Modellen getestet werden.
+> **Projektstatus:** Version 1.36.0 befindet sich in aktiver Entwicklung. Vor dem Einsatz in produktiven Netzen sollten Funktionen und Datenmodellpfade mit den eingesetzten CPE-Modellen getestet werden.
 
 Weitere Informationen bieten das [Changelog](CHANGELOG.md) und die [GitLab-Wiki](https://gitlab.noisens.de/nsens/acs-client-control/-/wikis/home).
 
@@ -40,7 +40,7 @@ Weitere Informationen bieten das [Changelog](CHANGELOG.md) und die [GitLab-Wiki]
 | --- | --- |
 | **Übersicht** | GenieACS-Verbindungsstatus, Verteilung der Zugangsmedien, Aufmerksamkeit, aktive Fehler, offene Aufträge und Gesamttraffic mit Zeitverlauf |
 | **Geräte** | Suche, Kundennummer, CRM-Kundenname, Health, Onlinezustand, WAN-Informationen, Uptime und Firmwarestand |
-| **Anschlussqualität** | Qualitätsbewertung und Detailwerte für Cable, DSL, Mobile, Fiber und Ethernet-WAN; DSL-HLOG-/QLN-/SNR-Spektren sowie DOCSIS-Kanaldiagramme nach Frequenz |
+| **Anschlussqualität** | Qualitätsbewertung und Detailwerte für Cable, DSL, Mobile, Fiber und Ethernet-WAN; DSLAM-/OLT-/CMTS-Informationen, DSL-Störsicherheit, DSL-HLOG-/QLN-/SNR-Spektren sowie DOCSIS-Kanaldiagramme nach Frequenz |
 | **WLAN & LAN** | WLAN-Instanzen, SSIDs, Clients, Kanäle, Verschlüsselung, Heimnetzgeräte, Ethernet-Ports, DHCP und IPv6 |
 | **Telefonie** | Rufnummern, SIP-Konten, Registrierungsstatus, Endgerätezuordnung und Qualitätszähler |
 | **Sicherheit** | Fernzugriff, Servicebenutzer, 2FA-Hinweise, UPnP, Portfreigaben, Exposed Host und DNS over TLS |

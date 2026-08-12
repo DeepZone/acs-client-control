@@ -8,6 +8,15 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
 
+## [1.36.0] – 2026-08-13
+
+### Hinzugefügt
+
+- Gegenstelleninformationen auf der Anschlussseite: DSLAM-Hersteller, -Version, -Kennung und Linecarddaten, Cable-CMTS sowie OLT-/ONU-/SFP-Daten bei Fiber
+- lesbare Dekodierung der von AVM hexkodiert gelieferten DSLAM-Kenndaten
+- vollständige `WANDSLInterfaceConfig.Stats.Total`-Auswertung mit kumulativen Leitungs-, Fehler- und Resynchronisationszählern
+- steuerbare DSL-Störsicherheit für Störabstand, INP, RFI-Erkennung und Upstream-Störschutz; jede Änderung erfordert eine ausdrückliche Bestätigung wegen der folgenden DSL-Neusynchronisation
+
 ## [1.35.8] – 2026-08-12
 
 ### Geändert
