@@ -6,7 +6,15 @@ Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1
 
 ## [Unreleased]
 
-Derzeit sind keine unveröffentlichten Änderungen dokumentiert.
+## [1.36.1] – 2026-08-14
+
+### Hinzugefügt
+
+- DSL-Leitungsplausibilität: bewertet die vom DSLAM geschätzte Leitungslänge gemeinsam mit Downstream-Dämpfung, SNR-Marge und verfügbarer Synchronisationskapazität
+
+### Hinweise
+
+- Die Leitungslänge ist ausdrücklich als DSLAM-Schätzwert gekennzeichnet; die Bewertung liefert einen Service-Hinweis und ersetzt keine physikalische Leitungsprüfung
 
 ## [1.36.0] – 2026-08-13
 
