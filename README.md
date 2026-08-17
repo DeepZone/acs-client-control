@@ -9,6 +9,7 @@
     <img alt="GenieACS" src="https://img.shields.io/badge/GenieACS-NBI-0d9488">
     <img alt="Oberfläche Deutsch" src="https://img.shields.io/badge/Oberfläche-Deutsch-d97706">
     <img alt="Lizenz: Nutzung erlaubt, Änderungen verboten" src="https://img.shields.io/badge/Lizenz-Nutzung_erlaubt%20%C2%B7%20keine_%C3%84nderungen-7c3aed">
+    <a href="https://buymeacoffee.com/mail9l"><img alt="Buy Me a Coffee" src="https://img.shields.io/badge/Buy%20me%20a%20coffee-Unterst%C3%BCtzen-FFDD00?logo=buymeacoffee&logoColor=000000"></a>
   </p>
 </div>
 
@@ -19,6 +20,8 @@ Der Schwerpunkt liegt auf einem einfachen und professionellen Service-Workflow f
 > **Projektstatus:** Version 1.36.1 befindet sich in aktiver Entwicklung. Vor dem Einsatz in produktiven Netzen sollten Funktionen und Datenmodellpfade mit den eingesetzten CPE-Modellen getestet werden.
 
 Weitere Informationen bieten das [Changelog](CHANGELOG.md) und die [GitLab-Wiki](https://gitlab.noisens.de/nsens/acs-client-control/-/wikis/home).
+
+> Gefällt dir ACS Client Control? [Unterstütze die Weiterentwicklung mit einem Kaffee.](https://buymeacoffee.com/mail9l)
 
 ## Einblick
 
